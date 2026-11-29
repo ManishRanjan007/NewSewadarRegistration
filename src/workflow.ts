@@ -44,6 +44,8 @@ export function validateStep(step: StepKey, app: Application, all: Application[]
     }
     case 'Sponsor': {
       const s = app.sponsor;
+      const sponsorBadge = s.badgeNo.trim().toUpperCase();
+      if (sponsorBadge && !BADGE_NO_PATTERN.test(sponsorBadge)) e.push('Sponsor badge no. must be M or F followed by 4 digits (e.g. M1234)');
       if (s.transfer) break;
       need(s.name, 'Sponsor name');
       need(s.department, 'Sponsor department');

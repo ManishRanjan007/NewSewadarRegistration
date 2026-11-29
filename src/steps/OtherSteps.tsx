@@ -25,7 +25,16 @@ export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
       </div>
       <TextField label="Name of the sponsor" required={req} value={s.name} onChange={set('name')} readOnly={ro} />
       <TextField label="Department" required={req} value={s.department} onChange={set('department')} readOnly={ro} />
-      <TextField label="Badge no." required={req} value={s.badgeNo} onChange={set('badgeNo')} readOnly={ro} />
+      <TextField
+        label="Badge no."
+        required={req}
+        value={s.badgeNo}
+        onChange={(v) => set('badgeNo')(v.toUpperCase().replace(/\s/g, ''))}
+        readOnly={ro}
+        maxLength={5}
+        placeholder="M1234 / F1234"
+        hint="M (male) or F (female) followed by 4 digits"
+      />
       <TextField label="Relationship with applicant" required={req} value={s.relationship} onChange={set('relationship')} readOnly={ro} />
       <RadioGroup name="sp-init" label="Initiated" required={req} value={s.initiated} options={['Yes', 'No'] as const} onChange={set('initiated')} readOnly={ro} />
       <TextField label="Known since (months / years)" required={req} placeholder="e.g. 5 years" value={s.knownSince} onChange={set('knownSince')} readOnly={ro} />
