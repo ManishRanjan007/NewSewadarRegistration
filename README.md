@@ -24,7 +24,7 @@ Every application gets an auto-incremented **Form No.** (set the starting number
 |---|------|-----------|----------|
 | 1 | Applicant details | Sewadar | All personal details from the form + signature |
 | 2 | Sponsor | Sponsor | Name, department, badge no. (`M`/`F` + 4 digits), relationship, initiated, known since + signature. Tick **Transfer** (from another centre) to make all sponsor details optional |
-| 3 | Documents & photo | Sewa Samiti desk | Passport photo, photo ID (Aadhaar), address proof, current photo from camera, optional additional documents (multiple). Each has an optional comments box |
+| 3 | Documents & photo | Sewa Samiti desk | Passport photo, photo ID (Aadhaar), address proof, Current Photo (camera or upload), optional additional documents (multiple). Each has an optional comments box |
 | 4 | Samiti review | HOD Sewa Samiti | Documents received, remarks, department allotted + signature (can reject) |
 | 5 | Badge number | Office | Badge no. (`M`/`F` + 4 digits, must match the applicant's gender, unique), area, centre (after entry in the main sewadar system) |
 | 6 | Final approval | Authorized Signatory | Name, remarks + signature (can reject) |

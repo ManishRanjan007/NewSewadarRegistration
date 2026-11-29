@@ -61,7 +61,7 @@ export function DocumentsStep({ app, update, readOnly: ro }: StepProps) {
       <AttachmentField label="Passport size photo (submitted)" required value={d.passportPhoto} onChange={set('passportPhoto')} readOnly={ro} hint="Scan / photograph the colour photo (2.5 x 3.5)" {...comment('passportPhoto')} />
       <AttachmentField label="Photo ID proof (Aadhaar etc.)" required allowPdf value={d.idProof} onChange={set('idProof')} readOnly={ro} {...comment('idProof')} />
       <AttachmentField label="Residential address proof" required allowPdf value={d.addressProof} onChange={set('addressProof')} readOnly={ro} {...comment('addressProof')} />
-      <AttachmentField label="Current photo (taken at desk)" required cameraOnly facing="user" value={d.livePhoto} onChange={set('livePhoto')} readOnly={ro} hint="Take a passport-style photo of the sewadar now" {...comment('livePhoto')} />
+      <AttachmentField label="Current Photo" required facing="user" value={d.livePhoto} onChange={set('livePhoto')} readOnly={ro} hint="Take a passport-style photo of the sewadar now, or upload one" {...comment('livePhoto')} />
       <AttachmentListField
         label="Additional documents (optional)"
         value={d.additional}

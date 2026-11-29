@@ -115,7 +115,7 @@ export function ApplicationSummary({ app, upTo }: { app: Application; upTo: Step
             <DocButton label="Passport photo" attachment={d.passportPhoto} />
             <DocButton label="Photo ID proof" attachment={d.idProof} />
             <DocButton label="Address proof" attachment={d.addressProof} />
-            <DocButton label="Current photo" attachment={d.livePhoto} />
+            <DocButton label="Current Photo" attachment={d.livePhoto} />
             {d.additional?.map((att, i) => (
               <DocButton key={i} label={`Additional ${i + 1}: ${att.name}`} attachment={att} />
             ))}

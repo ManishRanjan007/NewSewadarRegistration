@@ -10,7 +10,6 @@ interface Props {
   readOnly?: boolean;
   required?: boolean;
   allowPdf?: boolean;
-  cameraOnly?: boolean;
   facing?: 'user' | 'environment';
   hint?: string;
   comment?: string;
@@ -27,7 +26,7 @@ function CommentBox({ value, onChange, readOnly }: { value?: string; onChange?: 
   );
 }
 
-export function AttachmentField({ label, value, onChange, readOnly, required, allowPdf, cameraOnly, facing = 'environment', hint, comment, onCommentChange }: Props) {
+export function AttachmentField({ label, value, onChange, readOnly, required, allowPdf, facing = 'environment', hint, comment, onCommentChange }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const captureRef = useRef<HTMLInputElement>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -75,11 +74,9 @@ export function AttachmentField({ label, value, onChange, readOnly, required, al
       </div>
       {!readOnly && (
         <div className="row">
-          {!cameraOnly && (
-            <button type="button" className="btn small" onClick={() => fileRef.current?.click()}>
-              Upload
-            </button>
-          )}
+          <button type="button" className="btn small" onClick={() => fileRef.current?.click()}>
+            Upload
+          </button>
           <button type="button" className="btn small" onClick={openCamera}>
             📷 Camera
           </button>

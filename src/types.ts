@@ -94,7 +94,7 @@ export type DocKey = 'passportPhoto' | 'idProof' | 'addressProof' | 'livePhoto' 
 
 export const DOC_LABELS: [DocKey, string][] = [
   ['passportPhoto', 'Passport size photo (submitted)'],
-  ['livePhoto', 'Current photo'],
+  ['livePhoto', 'Current Photo'],
   ['idProof', 'Photo ID proof'],
   ['addressProof', 'Residential address proof'],
   ['additional', 'Additional documents'],

@@ -61,7 +61,7 @@ export function validateStep(step: StepKey, app: Application, all: Application[]
       need(d.passportPhoto, 'Passport size photo');
       need(d.idProof, 'Photo ID proof');
       need(d.addressProof, 'Residential address proof');
-      need(d.livePhoto, 'Current photo (taken at desk)');
+      need(d.livePhoto, 'Current Photo');
       break;
     }
     case 'Review': {

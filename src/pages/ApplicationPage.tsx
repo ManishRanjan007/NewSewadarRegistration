@@ -125,7 +125,7 @@ export function ApplicationPage() {
     next.status = nextStep ? nextStep.key : 'Completed';
     if (active === 'Documents' && !next.review.documentsReceived) {
       const d = next.documents;
-      next.review.documentsReceived = [d.passportPhoto && 'Passport photo', d.idProof && 'Photo ID proof', d.addressProof && 'Address proof', d.livePhoto && 'Current photo']
+      next.review.documentsReceived = [d.passportPhoto && 'Passport photo', d.idProof && 'Photo ID proof', d.addressProof && 'Address proof', d.livePhoto && 'Current Photo']
         .filter(Boolean)
         .join(', ');
     }
