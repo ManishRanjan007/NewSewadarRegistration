@@ -1,0 +1,100 @@
+# New Sewadar
+
+Digital version of the RSSB Bengaluru Centre **Application for Sewa** form. It tracks every application through the
+approval workflow, captures signatures and photos, and prints a filled copy of the paper form.
+
+## Run it
+
+```powershell
+npm install
+npm run dev          # http://localhost:5173 (also shown on your LAN IP for phones on the same Wi-Fi)
+npm run build        # production build in dist/
+npm run deploy       # build and publish to GitHub Pages (gh-pages branch)
+```
+
+Test site: https://manishranjan007.github.io/NewSewadar/ (data is stored in each tester's own browser during the demo).
+
+Open the project folder in VS Code. Recommended extensions: ESLint/Oxc, Prettier.
+
+## Workflow
+
+Every application gets an auto-incremented **Form No.** (set the starting number in **Settings**). It then moves through:
+
+| # | Step | Filled by | Captured |
+|---|------|-----------|----------|
+| 1 | Applicant details | Sewadar | All personal details from the form + signature |
+| 2 | Sponsor | Sponsor | Name, department, badge no., relationship, initiated, known since + signature |
+| 3 | Documents & photo | Sewa Samiti desk | Passport photo, photo ID (Aadhaar), address proof, current photo from camera |
+| 4 | Samiti review | HOD Sewa Samiti | Documents received, remarks, department allotted + signature (can reject) |
+| 5 | Badge number | Office | Badge no., area, centre (after entry in the main sewadar system) |
+| 6 | Final approval | Authorized Signatory | Name, remarks + signature (can reject) |
+
+- Each step is validated before it can be completed. Drafts can be saved at any time.
+- Completed steps can still be edited (changes are re-validated and logged in the history with the user's name).
+- **Samiti review** shows the full application (details, signatures and document buttons) above the review form.
+- **Final approval** has a **Review application** button that opens everything (incl. review and badge details); the
+  signatory must click **Mark as reviewed** before approving.
+- Documents open in a built-in viewer (images and PDFs) with *Open in new tab* / *Download*.
+- Completed/rejected applications are read-only until **Reopen**.
+- **Print / view form** renders the filled form in the original paper layout plus a page with the attached documents.
+
+## Logins and access
+
+- There is no self-registration. A temporary admin account (**admin** / **admin**) is created automatically on a device
+  that has no users. Sign in with it, create your own admin account, then delete `admin` (or remove `DEFAULT_ADMIN`
+  in `src/auth.ts` before going live).
+- **Admin**: full access, including **Users** (user management), **Settings** (template, form number, backup) and deleting applications.
+- **User**: can create, fill, review, approve, reject and reopen applications; cannot open Users, Settings or delete.
+- Only admins manage users, in **Users** (add, assign access level, disable, reset password, delete).
+
+## Settings > Template (admin only)
+
+- **Centres**: list of centre name → address. The name is printed as "RADHA SOAMI SATSANG BEAS, &lt;CENTRE&gt;" with
+  the address underneath (one line per line in the address box). The first centre is the default; **Centre** in the
+  Badge step is chosen from this list and decides the header/footer printed on the form.
+- **HOD Sewa Samiti** and **Authorized Signatory**: default names pre-filled on new applications (still editable per application).
+
+## Technology choices
+
+| Concern | Choice | Why |
+|---|---|---|
+| UI | React + TypeScript + Vite | Fast, typed, huge ecosystem, works in VS Code out of the box |
+| Mobile / Android | Responsive **PWA** (installable from Chrome via *Add to Home screen*) | One codebase for website and Android. If a Play Store / native APK is needed later, wrap the same build with **Capacitor** (`npx cap add android`) |
+| Signatures | `signature_pad` | Smooth finger/stylus signing on phones and tablets |
+| Camera | `getUserMedia` (live camera) with fallback to the phone's native camera picker | Works on Android and desktop webcams |
+| Demo storage | IndexedDB (via Dexie) | `localStorage` is limited to ~5 MB, too small for photos and signatures. IndexedDB stores hundreds of MB |
+| Production storage | ASP.NET Core Web API + SQL Server (see `docs/sqlserver-schema.sql`) | Fits your existing SQL Server; adds central storage, login and roles |
+
+### Code layout
+
+```
+src/
+  types.ts                  Data model (mirrors the paper form) and workflow steps
+  workflow.ts               Validation rules per step
+  data/repository.ts        Storage interface used by the UI
+  data/indexedDbRepository.ts  Demo implementation (browser IndexedDB)
+  data/index.ts             Selects the active repository (swap to the API here)
+  auth.ts / AuthProvider.tsx  Demo login, session and roles (admin / user)
+  components/               Form fields, signature pad, upload/camera, document viewer, application summary
+  steps/                    One component per workflow step
+  pages/                    Login, dashboard, application workflow, print view, settings (template, users)
+```
+
+## Demo limitations
+
+- Data is stored **only in the browser/device in use**. Use **Settings > Export backup** to save or move data
+  (backups include users and the template).
+- Logins are checked **in the browser only** (passwords are salted + hashed). This is fine for a demo but is not real
+  security: anyone with access to the device's browser storage could bypass it. Real enforcement comes with the server API.
+- Live camera needs HTTPS or `localhost`. Over plain HTTP on a phone, the **Camera** button opens the phone's camera app instead.
+
+## Next phase (after the demo)
+
+1. **API**: ASP.NET Core Web API project with EF Core targeting SQL Server, using the schema in `docs/sqlserver-schema.sql`.
+   Implement `ApplicationRepository` with `fetch` calls and switch to it in `src/data/index.ts`.
+2. **Form number**: use the SQL Server `SEQUENCE` so numbers stay unique across devices.
+3. **Login and roles**: move authentication to the API (ASP.NET Core Identity or Windows/AD login) with the same
+   admin/user roles; optionally add per-step roles (HOD Sewa Samiti, Office, Authorized Signatory).
+4. **Files**: store documents in SQL `VARBINARY(MAX)` or Azure Blob/file share with the path in SQL.
+5. **Android**: install the PWA, or package with Capacitor for an APK.
+6. **Hosting**: IIS or Azure App Service with HTTPS (required for the live camera on phones).

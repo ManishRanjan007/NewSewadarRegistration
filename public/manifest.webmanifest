@@ -1,0 +1,9 @@
+{
+  "name": "New Sewadar - RSSB Bengaluru",
+  "short_name": "New Sewadar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#0b2a6f",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
