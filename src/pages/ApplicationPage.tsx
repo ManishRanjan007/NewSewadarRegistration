@@ -221,7 +221,7 @@ export function ApplicationPage() {
           )}
           {isCurrentStep && (
             <button className="btn primary" onClick={completeStep}>
-              {active === 'Approval' ? 'Approve & complete' : 'Complete step →'}
+              {active === 'Approval' ? 'Approve & complete' : 'Next →'}
             </button>
           )}
         </div>

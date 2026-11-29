@@ -13,6 +13,7 @@ export type Status = StepKey | 'Completed' | 'Rejected';
 export interface Signature {
   dataUrl: string;
   signedAt: string;
+  uploaded?: boolean;
 }
 
 export interface Attachment {

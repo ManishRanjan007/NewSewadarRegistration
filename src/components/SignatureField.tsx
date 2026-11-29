@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import SignaturePad from 'signature_pad';
 import type { Signature } from '../types';
+import { compressImage } from './image';
 
 interface Props {
   label: string;
@@ -37,10 +38,36 @@ export function SignatureField({ label, value, onChange, readOnly, required = tr
     };
   }, [editing, readOnly]);
 
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState('');
+
   const clear = () => {
     padRef.current?.clear();
     onChange(undefined);
   };
+
+  const upload = async (file?: File) => {
+    if (!file) return;
+    setError('');
+    try {
+      if (!file.type.startsWith('image/')) throw new Error('Please choose an image file (JPG or PNG).');
+      onChange({ dataUrl: await compressImage(file, 800), signedAt: new Date().toISOString(), uploaded: true });
+      setEditing(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  const uploadButton = (
+    <>
+      <button type="button" className="btn small" onClick={() => fileRef.current?.click()}>
+        Upload image
+      </button>
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
+    </>
+  );
 
   return (
     <div className="field wide">
@@ -52,10 +79,11 @@ export function SignatureField({ label, value, onChange, readOnly, required = tr
         <>
           <canvas ref={canvasRef} className="sig-canvas" />
           <div className="row">
-            <small className="hint">Sign inside the box using finger, stylus or mouse.</small>
+            <small className="hint">Sign inside the box using finger, stylus or mouse, or upload a photo of the signature.</small>
             <button type="button" className="btn small" onClick={clear}>
               Clear
             </button>
+            {uploadButton}
             {value && (
               <button type="button" className="btn small" onClick={() => setEditing(false)}>
                 Done
@@ -66,16 +94,22 @@ export function SignatureField({ label, value, onChange, readOnly, required = tr
       ) : value ? (
         <div className="sig-preview">
           <img src={value.dataUrl} alt="signature" />
-          <small className="hint">Signed {new Date(value.signedAt).toLocaleString()}</small>
+          <small className="hint">
+            {value.uploaded ? 'Uploaded' : 'Signed'} {new Date(value.signedAt).toLocaleString()}
+          </small>
           {!readOnly && (
-            <button type="button" className="btn small" onClick={() => { onChange(undefined); setEditing(true); }}>
-              Re-sign
-            </button>
+            <div className="row">
+              <button type="button" className="btn small" onClick={() => { onChange(undefined); setEditing(true); }}>
+                Re-sign
+              </button>
+              {uploadButton}
+            </div>
           )}
         </div>
       ) : (
         <div className="sig-preview empty">Not signed</div>
       )}
+      {error && <small className="error">{error}</small>}
     </div>
   );
 }
