@@ -21,6 +21,7 @@ CREATE TABLE dbo.Applications (
     BadgeNo             NVARCHAR(30) NULL,
     Area                NVARCHAR(100) NULL,
     Centre              NVARCHAR(100) NULL,
+    IsTransfer          BIT NOT NULL DEFAULT 0,        -- transfer from another centre: sponsor details optional
 
     ApplicantJson       NVARCHAR(MAX) NOT NULL CHECK (ISJSON(ApplicantJson) = 1),
     SponsorJson         NVARCHAR(MAX) NULL CHECK (ISJSON(SponsorJson) = 1),
@@ -42,17 +43,26 @@ CREATE INDEX IX_Applications_Mobile ON dbo.Applications(Mobile);
 CREATE INDEX IX_Applications_Aadhaar ON dbo.Applications(AadhaarNo);
 GO
 
--- Photos, ID proof, address proof.
+-- Photos, ID proof, address proof, plus any number of additional documents.
 CREATE TABLE dbo.ApplicationDocuments (
     Id              INT IDENTITY(1,1) PRIMARY KEY,
     ApplicationId   INT NOT NULL REFERENCES dbo.Applications(Id) ON DELETE CASCADE,
-    DocType         VARCHAR(20) NOT NULL,   -- PassportPhoto | IdProof | AddressProof | LivePhoto
+    DocType         VARCHAR(20) NOT NULL,   -- PassportPhoto | IdProof | AddressProof | LivePhoto | Additional
     FileName        NVARCHAR(200) NOT NULL,
     ContentType     VARCHAR(100) NOT NULL,
     Content         VARBINARY(MAX) NOT NULL, -- or store a blob/file-share path instead
     UploadedAt      DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
-    UploadedBy      NVARCHAR(100) NULL,
-    CONSTRAINT UQ_ApplicationDocuments UNIQUE (ApplicationId, DocType)
+    UploadedBy      NVARCHAR(100) NULL
+);
+CREATE UNIQUE INDEX UQ_ApplicationDocuments ON dbo.ApplicationDocuments(ApplicationId, DocType) WHERE DocType <> 'Additional';
+GO
+
+-- Optional comment per document type (one comment covers all Additional documents).
+CREATE TABLE dbo.ApplicationDocumentComments (
+    ApplicationId   INT NOT NULL REFERENCES dbo.Applications(Id) ON DELETE CASCADE,
+    DocType         VARCHAR(20) NOT NULL,
+    Comment         NVARCHAR(1000) NOT NULL,
+    PRIMARY KEY (ApplicationId, DocType)
 );
 
 -- Signatures of applicant, sponsor, HOD Sewa Samiti and authorized signatory.

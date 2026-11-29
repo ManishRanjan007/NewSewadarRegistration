@@ -67,6 +67,8 @@ export interface Applicant {
 }
 
 export interface Sponsor {
+  /** Transfer from another centre: sponsor details become optional. */
+  transfer?: boolean;
   name: string;
   department: string;
   badgeNo: string;
@@ -81,7 +83,21 @@ export interface Documents {
   idProof?: Attachment;
   addressProof?: Attachment;
   livePhoto?: Attachment;
+  /** Optional extra documents (any number). */
+  additional?: Attachment[];
+  /** Optional comment per document field. */
+  comments?: Partial<Record<DocKey, string>>;
 }
+
+export type DocKey = 'passportPhoto' | 'idProof' | 'addressProof' | 'livePhoto' | 'additional';
+
+export const DOC_LABELS: [DocKey, string][] = [
+  ['passportPhoto', 'Passport size photo (submitted)'],
+  ['livePhoto', 'Current photo'],
+  ['idProof', 'Photo ID proof'],
+  ['addressProof', 'Residential address proof'],
+  ['additional', 'Additional documents'],
+];
 
 export interface Review {
   documentsReceived: string;
@@ -190,8 +206,8 @@ export function emptyApplication(formNo: number, template: Template = DEFAULT_TE
       medical: { bp: false, diabetes: false, heartDisease: false, asthma: false, epilepsy: false, others: '' },
       applicationDate: today(),
     },
-    sponsor: { name: '', department: '', badgeNo: '', relationship: '', initiated: '', knownSince: '' },
-    documents: {},
+    sponsor: { transfer: false, name: '', department: '', badgeNo: '', relationship: '', initiated: '', knownSince: '' },
+    documents: { additional: [], comments: {} },
     review: { documentsReceived: '', remarks: '', departmentAllotted: '', hodName: template.hodName },
     badge: { badgeNo: '', area: '', centre: template.centres[0]?.name ?? '', enteredBy: '', enteredAt: '' },
     approval: { signatoryName: template.signatoryName, remarks: '', reviewed: false },
@@ -199,8 +215,7 @@ export function emptyApplication(formNo: number, template: Template = DEFAULT_TE
   };
 }
 
-export const fullName = (a: Applicant) =>
-  [a.firstName, a.middleName, a.lastName].filter(Boolean).join(' ') || '(no name yet)';
+export const fullName = (a: Applicant) => [a.firstName, a.middleName, a.lastName].filter(Boolean).join(' ');
 
 export const stepIndex = (app: Application): number => {
   if (app.status === 'Completed') return STEPS.length;

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { ApplicationSummary } from '../components/ApplicationSummary';
-import { AttachmentField } from '../components/AttachmentField';
+import { AttachmentField, AttachmentListField } from '../components/AttachmentField';
 import { RadioGroup, Section, SelectField, TextArea, TextField } from '../components/Fields';
 import { SignatureField } from '../components/SignatureField';
-import { findCentre, type Approval, type Badge, type Documents, type Review, type Sponsor } from '../types';
+import { findCentre, type Approval, type Attachment, type Badge, type DocKey, type Review, type Sponsor } from '../types';
 import { DEPARTMENTS, type StepProps } from '../workflow';
 
 export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
   const s = app.sponsor;
+  const req = !s.transfer;
   const set =
     <K extends keyof Sponsor>(k: K) =>
     (v: Sponsor[K]) =>
@@ -16,29 +17,50 @@ export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
       });
   return (
     <Section title="Sponsor details">
-      <TextField label="Name of the sponsor" required value={s.name} onChange={set('name')} readOnly={ro} />
-      <TextField label="Department" required value={s.department} onChange={set('department')} readOnly={ro} />
-      <TextField label="Badge no." required value={s.badgeNo} onChange={set('badgeNo')} readOnly={ro} />
-      <TextField label="Relationship with applicant" required value={s.relationship} onChange={set('relationship')} readOnly={ro} />
-      <RadioGroup name="sp-init" label="Initiated" required value={s.initiated} options={['Yes', 'No'] as const} onChange={set('initiated')} readOnly={ro} />
-      <TextField label="Known since (months / years)" required placeholder="e.g. 5 years" value={s.knownSince} onChange={set('knownSince')} readOnly={ro} />
-      <SignatureField label="Signature of sponsor" value={s.signature} onChange={set('signature')} readOnly={ro} />
+      <div className="field wide">
+        <label className="radio">
+          <input type="checkbox" checked={!!s.transfer} disabled={ro} onChange={(e) => set('transfer')(e.target.checked)} /> <strong>Transfer</strong> (from another centre)
+        </label>
+        <small className="hint">{s.transfer ? 'Transfer: sponsor details are optional.' : 'Tick for transfers from another centre to make sponsor details optional.'}</small>
+      </div>
+      <TextField label="Name of the sponsor" required={req} value={s.name} onChange={set('name')} readOnly={ro} />
+      <TextField label="Department" required={req} value={s.department} onChange={set('department')} readOnly={ro} />
+      <TextField label="Badge no." required={req} value={s.badgeNo} onChange={set('badgeNo')} readOnly={ro} />
+      <TextField label="Relationship with applicant" required={req} value={s.relationship} onChange={set('relationship')} readOnly={ro} />
+      <RadioGroup name="sp-init" label="Initiated" required={req} value={s.initiated} options={['Yes', 'No'] as const} onChange={set('initiated')} readOnly={ro} />
+      <TextField label="Known since (months / years)" required={req} placeholder="e.g. 5 years" value={s.knownSince} onChange={set('knownSince')} readOnly={ro} />
+      <SignatureField label="Signature of sponsor" required={req} value={s.signature} onChange={set('signature')} readOnly={ro} />
     </Section>
   );
 }
 
 export function DocumentsStep({ app, update, readOnly: ro }: StepProps) {
   const d = app.documents;
-  const set = (k: keyof Documents) => (v: Documents[typeof k]) =>
+  const set = (k: Exclude<DocKey, 'additional'>) => (v: Attachment | undefined) =>
     update((x) => {
       x.documents[k] = v;
     });
+  const comment = (k: DocKey) => ({
+    comment: d.comments?.[k],
+    onCommentChange: (v: string) =>
+      update((x) => {
+        x.documents.comments = { ...x.documents.comments, [k]: v };
+      }),
+  });
   return (
     <Section title="Documents submitted by sewadar">
-      <AttachmentField label="Passport size photo (submitted)" required value={d.passportPhoto} onChange={set('passportPhoto')} readOnly={ro} hint="Scan / photograph the colour photo (2.5 x 3.5)" />
-      <AttachmentField label="Photo ID proof (Aadhaar etc.)" required allowPdf value={d.idProof} onChange={set('idProof')} readOnly={ro} />
-      <AttachmentField label="Residential address proof" required allowPdf value={d.addressProof} onChange={set('addressProof')} readOnly={ro} />
-      <AttachmentField label="Current photo (taken at desk)" required cameraOnly facing="user" value={d.livePhoto} onChange={set('livePhoto')} readOnly={ro} hint="Take a passport-style photo of the sewadar now" />
+      <AttachmentField label="Passport size photo (submitted)" required value={d.passportPhoto} onChange={set('passportPhoto')} readOnly={ro} hint="Scan / photograph the colour photo (2.5 x 3.5)" {...comment('passportPhoto')} />
+      <AttachmentField label="Photo ID proof (Aadhaar etc.)" required allowPdf value={d.idProof} onChange={set('idProof')} readOnly={ro} {...comment('idProof')} />
+      <AttachmentField label="Residential address proof" required allowPdf value={d.addressProof} onChange={set('addressProof')} readOnly={ro} {...comment('addressProof')} />
+      <AttachmentField label="Current photo (taken at desk)" required cameraOnly facing="user" value={d.livePhoto} onChange={set('livePhoto')} readOnly={ro} hint="Take a passport-style photo of the sewadar now" {...comment('livePhoto')} />
+      <AttachmentListField
+        label="Additional documents (optional)"
+        value={d.additional}
+        onChange={(v) => update((x) => { x.documents.additional = v; })}
+        readOnly={ro}
+        hint="e.g. transfer letter, previous badge, other certificates. Images or PDF, multiple allowed."
+        {...comment('additional')}
+      />
     </Section>
   );
 }

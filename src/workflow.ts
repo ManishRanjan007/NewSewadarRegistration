@@ -41,6 +41,7 @@ export function validateStep(step: StepKey, app: Application, all: Application[]
     }
     case 'Sponsor': {
       const s = app.sponsor;
+      if (s.transfer) break;
       need(s.name, 'Sponsor name');
       need(s.department, 'Sponsor department');
       need(s.badgeNo, 'Sponsor badge no.');

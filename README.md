@@ -23,8 +23,8 @@ Every application gets an auto-incremented **Form No.** (set the starting number
 | # | Step | Filled by | Captured |
 |---|------|-----------|----------|
 | 1 | Applicant details | Sewadar | All personal details from the form + signature |
-| 2 | Sponsor | Sponsor | Name, department, badge no., relationship, initiated, known since + signature |
-| 3 | Documents & photo | Sewa Samiti desk | Passport photo, photo ID (Aadhaar), address proof, current photo from camera |
+| 2 | Sponsor | Sponsor | Name, department, badge no., relationship, initiated, known since + signature. Tick **Transfer** (from another centre) to make all sponsor details optional |
+| 3 | Documents & photo | Sewa Samiti desk | Passport photo, photo ID (Aadhaar), address proof, current photo from camera, optional additional documents (multiple). Each has an optional comments box |
 | 4 | Samiti review | HOD Sewa Samiti | Documents received, remarks, department allotted + signature (can reject) |
 | 5 | Badge number | Office | Badge no., area, centre (after entry in the main sewadar system) |
 | 6 | Final approval | Authorized Signatory | Name, remarks + signature (can reject) |
@@ -36,7 +36,7 @@ Every application gets an auto-incremented **Form No.** (set the starting number
   signatory must click **Mark as reviewed** before approving.
 - Documents open in a built-in viewer (images and PDFs) with *Open in new tab* / *Download*.
 - Completed/rejected applications are read-only until **Reopen**.
-- **Print / view form** renders the filled form in the original paper layout plus a page with the attached documents.
+- **Print / view form** renders the filled form in the original paper layout (RSSB logo under the form number) plus a page with the attached documents and their comments.
 
 ## Logins and access
 

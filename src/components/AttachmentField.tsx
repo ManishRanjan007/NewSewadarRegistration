@@ -13,9 +13,21 @@ interface Props {
   cameraOnly?: boolean;
   facing?: 'user' | 'environment';
   hint?: string;
+  comment?: string;
+  onCommentChange?: (v: string) => void;
 }
 
-export function AttachmentField({ label, value, onChange, readOnly, required, allowPdf, cameraOnly, facing = 'environment', hint }: Props) {
+function CommentBox({ value, onChange, readOnly }: { value?: string; onChange?: (v: string) => void; readOnly?: boolean }) {
+  if (!onChange || (readOnly && !value)) return null;
+  return (
+    <label className="doc-comment">
+      <span className="muted small">Comments (optional)</span>
+      <textarea rows={2} value={value ?? ''} readOnly={readOnly} disabled={readOnly} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}
+
+export function AttachmentField({ label, value, onChange, readOnly, required, allowPdf, cameraOnly, facing = 'environment', hint, comment, onCommentChange }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const captureRef = useRef<HTMLInputElement>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -80,6 +92,7 @@ export function AttachmentField({ label, value, onChange, readOnly, required, al
       )}
       {hint && <small className="hint">{hint}</small>}
       {error && <small className="error">{error}</small>}
+      <CommentBox value={comment} onChange={onCommentChange} readOnly={readOnly} />
       <input ref={fileRef} type="file" hidden accept={allowPdf ? 'image/*,application/pdf' : 'image/*'}
         onChange={(e) => { handleFile(e.target.files?.[0]); e.target.value = ''; }} />
       <input ref={captureRef} type="file" hidden accept="image/*" capture={facing}
@@ -91,6 +104,91 @@ export function AttachmentField({ label, value, onChange, readOnly, required, al
           onCapture={async (dataUrl) => {
             setCameraOpen(false);
             onChange({ name: `${label}.jpg`, type: 'image/jpeg', dataUrl: await compressImage(dataUrl), addedAt: new Date().toISOString() });
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+interface ListProps {
+  label: string;
+  value?: Attachment[];
+  onChange: (a: Attachment[]) => void;
+  readOnly?: boolean;
+  hint?: string;
+  comment?: string;
+  onCommentChange?: (v: string) => void;
+}
+
+/** Optional field that accepts any number of images/PDFs. */
+export function AttachmentListField({ label, value = [], onChange, readOnly, hint, comment, onCommentChange }: ListProps) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const captureRef = useRef<HTMLInputElement>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [viewing, setViewing] = useState<Attachment>();
+  const [error, setError] = useState('');
+
+  const addFiles = async (files: File[]) => {
+    setError('');
+    const added: Attachment[] = [];
+    for (const file of files) {
+      try {
+        const { dataUrl, type } = await fileToStoredDataUrl(file);
+        added.push({ name: file.name, type, dataUrl, addedAt: new Date().toISOString() });
+      } catch (e) {
+        setError(`${file.name}: ${(e as Error).message}`);
+      }
+    }
+    if (added.length) onChange([...value, ...added]);
+  };
+
+  return (
+    <div className="field attachment wide">
+      <span className="field-label">{label}</span>
+      {value.length ? (
+        <div className="att-list">
+          {value.map((att, i) => (
+            <div key={att.addedAt + i} className="att-item">
+              <button type="button" className="thumb-btn" onClick={() => setViewing(att)} title="Click to view">
+                {att.type.startsWith('image/') ? <img src={att.dataUrl} alt={att.name} /> : <span className="pdf">📄 {att.name}</span>}
+              </button>
+              {!readOnly && (
+                <button type="button" className="btn small danger" onClick={() => onChange(value.filter((_, j) => j !== i))}>
+                  Remove
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <span className="muted small">No additional documents</span>
+      )}
+      {viewing && <DocViewer title={viewing.name} attachment={viewing} onClose={() => setViewing(undefined)} />}
+      {!readOnly && (
+        <div className="row">
+          <button type="button" className="btn small" onClick={() => fileRef.current?.click()}>
+            Upload
+          </button>
+          <button type="button" className="btn small" onClick={() => ('mediaDevices' in navigator && window.isSecureContext ? setCameraOpen(true) : captureRef.current?.click())}>
+            📷 Camera
+          </button>
+        </div>
+      )}
+      {hint && <small className="hint">{hint}</small>}
+      {error && <small className="error">{error}</small>}
+      <CommentBox value={comment} onChange={onCommentChange} readOnly={readOnly} />
+      <input ref={fileRef} type="file" hidden multiple accept="image/*,application/pdf"
+        onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ''; }} />
+      <input ref={captureRef} type="file" hidden accept="image/*" capture="environment"
+        onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ''; }} />
+      {cameraOpen && (
+        <CameraDialog
+          facing="environment"
+          onClose={() => setCameraOpen(false)}
+          onCapture={async (dataUrl) => {
+            setCameraOpen(false);
+            onChange([...value, { name: `Additional document ${value.length + 1}.jpg`, type: 'image/jpeg', dataUrl: await compressImage(dataUrl), addedAt: new Date().toISOString() }]);
           }}
         />
       )}

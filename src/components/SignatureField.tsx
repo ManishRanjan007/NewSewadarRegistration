@@ -7,9 +7,10 @@ interface Props {
   value?: Signature;
   onChange: (s: Signature | undefined) => void;
   readOnly?: boolean;
+  required?: boolean;
 }
 
-export function SignatureField({ label, value, onChange, readOnly }: Props) {
+export function SignatureField({ label, value, onChange, readOnly, required = true }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const padRef = useRef<SignaturePad | null>(null);
   const onChangeRef = useRef(onChange);
@@ -45,7 +46,7 @@ export function SignatureField({ label, value, onChange, readOnly }: Props) {
     <div className="field wide">
       <span className="field-label">
         {label}
-        <span className="req">*</span>
+        {required && <span className="req">*</span>}
       </span>
       {editing && !readOnly ? (
         <>

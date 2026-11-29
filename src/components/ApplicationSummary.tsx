@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { fullName, STEPS, type Application, type Signature, type StepKey } from '../types';
+import { DOC_LABELS, fullName, STEPS, type Application, type Signature, type StepKey } from '../types';
 import { DocButton } from './DocViewer';
 
 const fmtDate = (d: string) => (d ? d.split('-').reverse().join('/') : '');
@@ -96,6 +96,7 @@ export function ApplicationSummary({ app, upTo }: { app: Application; upTo: Step
         <Block title="2. Sponsor">
           <Rows
             rows={[
+              ['Transfer (from another centre)', s.transfer ? 'Yes — sponsor details optional' : 'No'],
               ['Name', s.name],
               ['Department', s.department],
               ['Badge no.', s.badgeNo],
@@ -115,7 +116,13 @@ export function ApplicationSummary({ app, upTo }: { app: Application; upTo: Step
             <DocButton label="Photo ID proof" attachment={d.idProof} />
             <DocButton label="Address proof" attachment={d.addressProof} />
             <DocButton label="Current photo" attachment={d.livePhoto} />
+            {d.additional?.map((att, i) => (
+              <DocButton key={i} label={`Additional ${i + 1}: ${att.name}`} attachment={att} />
+            ))}
           </div>
+          {DOC_LABELS.some(([k]) => d.comments?.[k]?.trim()) && (
+            <Rows rows={DOC_LABELS.filter(([k]) => d.comments?.[k]?.trim()).map(([k, l]) => [`Comment – ${l}`, d.comments![k]])} />
+          )}
         </Block>
       )}
 

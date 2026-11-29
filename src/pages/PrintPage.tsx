@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import rssbLogo from '../assets/rssb-logo.jpg';
 import { DocButton } from '../components/DocViewer';
 import { repo } from '../data';
-import { DEFAULT_TEMPLATE, findCentre, type Application, type Attachment, type Signature, type Template } from '../types';
+import { DEFAULT_TEMPLATE, DOC_LABELS, findCentre, type Application, type Attachment, type DocKey, type Signature, type Template } from '../types';
 
 const fmt = (d: string) => (d ? d.split('-').reverse().join('/') : '');
 const yn = (v: string) => v || '—';
@@ -36,12 +37,12 @@ export function PrintPage() {
   const med = [a.medical.bp && 'BP', a.medical.diabetes && 'Sugar/Diabetes', a.medical.heartDisease && 'Heart Disease', a.medical.asthma && 'Asthma', a.medical.epilepsy && 'Epilepsy/Fits', a.medical.others]
     .filter(Boolean)
     .join(', ');
-  const attachments: [string, Attachment | undefined][] = [
-    ['Passport size photo (submitted)', app.documents.passportPhoto],
-    ['Current photo', app.documents.livePhoto],
-    ['Photo ID proof', app.documents.idProof],
-    ['Residential address proof', app.documents.addressProof],
+  const docs = app.documents;
+  const attachments: [string, Attachment | undefined, string | undefined][] = [
+    ...DOC_LABELS.filter(([k]) => k !== 'additional').map(([k, l]): [string, Attachment | undefined, string | undefined] => [l, docs[k as Exclude<DocKey, 'additional'>], docs.comments?.[k]]),
+    ...(docs.additional ?? []).map((att, i): [string, Attachment, undefined] => [`Additional document ${i + 1}`, att, undefined]),
   ];
+  const additionalComment = docs.comments?.additional?.trim();
 
   return (
     <div>
@@ -52,7 +53,10 @@ export function PrintPage() {
 
       <div className="paper">
         <div className="p-top">
-          <div className="p-no">No.: <span>{app.formNo}</span></div>
+          <div className="p-left">
+            <div className="p-no">No.: <span>{app.formNo}</span></div>
+            <img className="p-logo" src={rssbLogo} alt="RSSB" />
+          </div>
           <F label="Centre">{app.badge.centre}</F>
           <div className="p-badge">
             <F label="Badge No.">{app.badge.badgeNo}</F>
@@ -89,6 +93,9 @@ export function PrintPage() {
         <div className="p-row p-sign"><F label="Date">{fmt(a.applicationDate)}</F><F label="Signature of Applicant"><Sig s={a.signature} /></F></div>
 
         <table className="p-table">
+          {s.transfer && (
+            <caption className="p-transfer">☑ Transfer from another centre (sponsor details optional)</caption>
+          )}
           <thead>
             <tr><th>Name of the Sponsor</th><th>Department</th><th>Badge No.</th><th>Relationship</th><th>Initiated Yes/No</th><th>Known since</th></tr>
           </thead>
@@ -112,11 +119,13 @@ export function PrintPage() {
 
       <div className="paper attachments-page">
         <h3>Form No. {app.formNo} — Attached documents</h3>
+        {additionalComment && <p><strong>Additional documents – comments:</strong> {additionalComment}</p>}
         <div className="att-grid">
-          {attachments.map(([label, att]) => (
+          {attachments.map(([label, att, comment]) => (
             <figure key={label}>
               <figcaption>{label}</figcaption>
               {!att ? <em>Not provided</em> : att.type.startsWith('image/') ? <img src={att.dataUrl} alt={label} /> : <DocButton label={`${att.name} (PDF)`} attachment={att} />}
+              {comment?.trim() && <p className="att-comment">Comments: {comment}</p>}
             </figure>
           ))}
         </div>
