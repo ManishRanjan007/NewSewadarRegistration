@@ -103,7 +103,16 @@ export function BadgeStep({ app, update, readOnly: ro, template }: StepProps) {
   if (b.centre && !centres.includes(b.centre)) centres.push(b.centre);
   return (
     <Section title="Badge details (after entry in the main sewadar system)">
-      <TextField label="Badge no." required value={b.badgeNo} onChange={set('badgeNo')} readOnly={ro} />
+      <TextField
+        label="Badge no."
+        required
+        value={b.badgeNo}
+        onChange={(v) => set('badgeNo')(v.toUpperCase().replace(/\s/g, ''))}
+        readOnly={ro}
+        maxLength={5}
+        placeholder={app.applicant.gender === 'Female' ? 'F1234' : 'M1234'}
+        hint="M (male) or F (female) followed by 4 digits"
+      />
       <TextField label="Area" required value={b.area} onChange={set('area')} readOnly={ro} />
       <SelectField label="Centre" required value={b.centre} options={centres} onChange={set('centre')} readOnly={ro} hint="Centres are managed in Settings → Template" />
       <TextField label="Entered by" required value={b.enteredBy} onChange={set('enteredBy')} readOnly={ro} />

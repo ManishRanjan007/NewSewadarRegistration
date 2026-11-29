@@ -48,6 +48,7 @@ export function ApplicationPage() {
         // Fill default names from Settings → Template if they were left blank.
         if (!a.review.hodName && !a.review.signature) a.review.hodName = t.hodName;
         if (!a.approval.signatoryName && !a.approval.signature) a.approval.signatoryName = t.signatoryName;
+        if (!a.badge.area && !a.badge.badgeNo) a.badge.area = t.area;
       }
       setApp(a ?? null);
       if (a) setActive(STEPS[Math.min(stepIndex(a), STEPS.length - 1)].key);

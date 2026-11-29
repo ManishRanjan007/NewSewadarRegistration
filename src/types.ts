@@ -154,6 +154,8 @@ export interface Template {
   centres: CentreTemplate[];
   hodName: string;
   signatoryName: string;
+  /** Default Area on the Badge step. */
+  area: string;
 }
 
 export const DEFAULT_TEMPLATE: Template = {
@@ -166,6 +168,7 @@ export const DEFAULT_TEMPLATE: Template = {
   ],
   hodName: '',
   signatoryName: '',
+  area: 'B1',
 };
 
 export const findCentre = (t: Template, name: string): CentreTemplate =>
@@ -210,7 +213,7 @@ export function emptyApplication(formNo: number, template: Template = DEFAULT_TE
     sponsor: { transfer: false, name: '', department: '', badgeNo: '', relationship: '', initiated: '', knownSince: '' },
     documents: { additional: [], comments: {} },
     review: { documentsReceived: '', remarks: '', departmentAllotted: '', hodName: template.hodName },
-    badge: { badgeNo: '', area: '', centre: template.centres[0]?.name ?? '', enteredBy: '', enteredAt: '' },
+    badge: { badgeNo: '', area: template.area, centre: template.centres[0]?.name ?? '', enteredBy: '', enteredAt: '' },
     approval: { signatoryName: template.signatoryName, remarks: '', reviewed: false },
     history: [{ at: now, action: 'Application created' }],
   };

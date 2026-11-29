@@ -11,6 +11,9 @@ export interface StepProps {
 
 const digits = (s: string) => s.replace(/\D/g, '');
 
+/** Sewadar badge: M (male) or F (female) followed by 4 digits. */
+export const BADGE_NO_PATTERN = /^[MF]\d{4}$/;
+
 export function validateStep(step: StepKey, app: Application, all: Application[]): string[] {
   const e: string[] = [];
   const need = (value: unknown, name: string) => {
@@ -69,6 +72,13 @@ export function validateStep(step: StepKey, app: Application, all: Application[]
     case 'Badge': {
       const b = app.badge;
       need(b.badgeNo, 'Badge number');
+      const badgeNo = b.badgeNo.trim().toUpperCase();
+      if (badgeNo && !BADGE_NO_PATTERN.test(badgeNo)) {
+        e.push('Badge number must be M or F followed by 4 digits (e.g. M1234)');
+      } else if (badgeNo && app.applicant.gender) {
+        const prefix = app.applicant.gender === 'Male' ? 'M' : 'F';
+        if (badgeNo[0] !== prefix) e.push(`Badge number must start with ${prefix} for a ${app.applicant.gender.toLowerCase()} applicant`);
+      }
       need(b.area, 'Area');
       need(b.centre, 'Centre');
       need(b.enteredBy, 'Entered by');

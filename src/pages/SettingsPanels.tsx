@@ -23,7 +23,7 @@ export function TemplatePanel() {
     if (!centres.length) return setMsg('Add at least one centre');
     const names = centres.map((c) => c.name.toLowerCase());
     if (new Set(names).size !== names.length) return setMsg('Centre names must be unique');
-    const next = { centres, hodName: t.hodName.trim(), signatoryName: t.signatoryName.trim() };
+    const next = { centres, hodName: t.hodName.trim(), signatoryName: t.signatoryName.trim(), area: t.area.trim() };
     await repo.saveTemplate(next);
     setT(next);
     setMsg('Template saved. New applications will use these defaults.');
@@ -71,6 +71,10 @@ export function TemplatePanel() {
         <label className="field">
           <span className="field-label">Authorized Signatory (default)</span>
           <input value={t.signatoryName} onChange={(e) => edit((d) => void (d.signatoryName = e.target.value))} />
+        </label>
+        <label className="field">
+          <span className="field-label">Area (default)</span>
+          <input value={t.area} placeholder="e.g. B1" onChange={(e) => edit((d) => void (d.area = e.target.value))} />
         </label>
       </div>
       <div className="row">
