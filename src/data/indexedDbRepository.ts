@@ -9,7 +9,7 @@ interface Setting {
 
 const DEFAULT_START_FORM_NO = 1240;
 
-const db = new Dexie('NewSewadarDB') as Dexie & {
+const db = new Dexie('NewSewadarRegistrationDB') as Dexie & {
   applications: EntityTable<Application, 'id'>;
   settings: EntityTable<Setting, 'key'>;
   users: EntityTable<User, 'id'>;

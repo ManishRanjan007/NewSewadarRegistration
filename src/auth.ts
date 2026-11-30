@@ -2,7 +2,7 @@ import { sha256 } from 'js-sha256';
 import { createContext, useContext } from 'react';
 import type { Role, User } from './types';
 
-export const SESSION_KEY = 'newsewadar.userId';
+export const SESSION_KEY = 'newSewadarRegistration.userId';
 
 // Demo-only, client-side auth. Real security must be enforced by the server API after the demo.
 export function hashPassword(password: string, salt: string): string {

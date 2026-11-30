@@ -12,8 +12,8 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'Rejected', label: 'Rejected', icon: '✖' },
   { key: 'All', label: 'All', icon: '📋' },
 ];
-const TAB_KEY = 'ns.dashboard.tab';
-const STEP_KEY = 'ns.dashboard.step';
+const TAB_KEY = 'newSewadarRegistration.dashboard.tab';
+const STEP_KEY = 'newSewadarRegistration.dashboard.step';
 const inTab = (a: Application, tab: Tab) =>
   tab === 'All' || (tab === 'Pending' ? a.status !== 'Completed' && a.status !== 'Rejected' : a.status === tab);
 

@@ -1,4 +1,4 @@
-# New Sewadar
+# New Sewadar Registration
 
 Digital version of the RSSB Bengaluru Centre **Application for Sewa** form. It tracks every application through the
 approval workflow, captures signatures and photos, and prints a filled copy of the paper form.
@@ -12,7 +12,7 @@ npm run build        # production build in dist/
 npm run deploy       # build and publish to GitHub Pages (gh-pages branch)
 ```
 
-Test site: https://manishranjan007.github.io/NewSewadar/ (data is stored in each tester's own browser during the demo).
+Test site: https://manishranjan007.github.io/NewSewadarRegistration/ (data is stored in each tester's own browser during the demo).
 
 Open the project folder in VS Code. Recommended extensions: ESLint/Oxc, Prettier.
 

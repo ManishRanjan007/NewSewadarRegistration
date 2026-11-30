@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import rssbLogo from '../assets/rssb-logo.jpg';
 import { useAuth } from '../auth';
 
 export function LoginPage() {
@@ -20,7 +21,10 @@ export function LoginPage() {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={submit}>
-        <div className="login-brand">🙏 New Sewadar</div>
+        <div className="login-brand">
+          <img src={rssbLogo} alt="RSSB" />
+          <span>New Sewadar Registration</span>
+        </div>
         <h1>Sign in</h1>
         <label className="field">
           <span className="field-label">Username</span>

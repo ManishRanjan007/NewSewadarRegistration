@@ -1,9 +1,12 @@
 {
-  "name": "New Sewadar - RSSB Bengaluru",
-  "short_name": "New Sewadar",
+  "name": "New Sewadar Registration - RSSB",
+  "short_name": "Sewadar Registration",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f4f6fb",
   "theme_color": "#0b2a6f",
-  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
 }

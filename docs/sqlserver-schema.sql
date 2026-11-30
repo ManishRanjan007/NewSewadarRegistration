@@ -1,4 +1,4 @@
--- Proposed SQL Server schema for New Sewadar (next phase, after the demo).
+-- Proposed SQL Server schema for New Sewadar Registration (next phase, after the demo).
 -- Searchable fields are real columns; the full form section data is also kept as JSON for flexibility.
 
 CREATE SEQUENCE dbo.FormNoSeq AS INT START WITH 1240 INCREMENT BY 1;  -- set START WITH to the first form number

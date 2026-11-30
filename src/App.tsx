@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { createHashRouter, NavLink, Outlet, RouterProvider } from 'react-router-dom';
+import rssbLogo from './assets/rssb-logo.jpg';
 import { useAuth } from './auth';
 import { AuthProvider } from './AuthProvider';
 import { ApplicationPage } from './pages/ApplicationPage';
@@ -17,7 +18,8 @@ function Layout() {
     <>
       <header className="topbar no-print">
         <NavLink to="/" className="brand">
-          🙏 New Sewadar <small>RSSB</small>
+          <img className="brand-logo" src={rssbLogo} alt="RSSB" />
+          <span>New Sewadar Registration</span>
         </NavLink>
         <nav>
           <NavLink to="/" end>Applications</NavLink>

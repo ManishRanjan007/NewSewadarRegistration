@@ -25,7 +25,7 @@ export function SettingsPage() {
     const blob = new Blob([await repo.exportAll()], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `new-sewadar-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `new-sewadar-registration-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
