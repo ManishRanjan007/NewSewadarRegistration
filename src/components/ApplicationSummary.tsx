@@ -78,13 +78,17 @@ export function ApplicationSummary({ app, upTo }: { app: Application; upTo: Step
               ['Residence landline', a.residenceLandline],
               ['Office landline', a.officeLandline],
               ['Email', a.email],
-              ['Emergency contact', [a.emergencyContactPerson, a.emergencyContactNo, a.emergencyRelationship && `(${a.emergencyRelationship})`].filter(Boolean).join(' ')],
+              ['Emergency contact person', a.emergencyContactPerson],
+              ['Emergency contact no.', a.emergencyContactNo],
+              ['Relationship', a.emergencyRelationship],
               ['Initiated (Naam Daan)', a.initiated === 'Yes' ? `Yes — ${fmtDate(a.initiatedOn)} ${a.placeOfInitiation ? `at ${a.placeOfInitiation}` : ''}` : a.initiated],
               ...(a.initiated === 'No' ? ([['Satsangi in family', a.familySatsangiDetails]] as [string, ReactNode][]) : []),
               ['Languages – to read/write', a.languagesReadWrite],
               ['Languages – to speak', a.languagesSpeak],
               ['Languages – to understand', a.languagesUnderstand],
-              ['Previous sewa', [a.prevSewaDept, a.prevSewaCentre, a.prevSewaYear].filter(Boolean).join(', ')],
+              ['Previous sewa – Dept.', a.prevSewaDept],
+              ['Previous sewa – Centre', a.prevSewaCentre],
+              ['Previous sewa – Year', a.prevSewaYear],
               ['Medical ailments', medical || 'None'],
               ['Application date', fmtDate(a.applicationDate)],
             ]}
@@ -98,6 +102,7 @@ export function ApplicationSummary({ app, upTo }: { app: Application; upTo: Step
           <Rows
             rows={[
               ['Relocated (from another centre, NOC)', s.relocated ? 'Yes — sponsor details optional' : 'No'],
+              ...(s.relocated ? ([['Relocation details', s.relocatedDetails]] as [string, ReactNode][]) : []),
               ['Name', s.name],
               ['Department', s.department],
               ['Badge no.', s.badgeNo],

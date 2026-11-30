@@ -57,6 +57,12 @@ export function validateStep(step: StepKey, app: Application, all: Application[]
       need(a.languagesReadWrite, 'Languages – to read/write');
       need(a.languagesSpeak, 'Languages – to speak');
       need(a.languagesUnderstand, 'Languages – to understand');
+      need(a.prevSewaDept, 'Previous sewa – Dept. (enter NA if none)');
+      need(a.prevSewaCentre, 'Previous sewa – Centre (enter NA if none)');
+      need(a.prevSewaYear, 'Previous sewa – Year (enter NA if none)');
+      const year = a.prevSewaYear.trim();
+      if (year && !/^na$/i.test(year) && !(/^\d{4}$/.test(year) && +year >= 1900 && +year <= new Date().getFullYear()))
+        e.push('Previous sewa – Year must be a 4-digit year or NA');
       if (a.aadhaarNo && digits(a.aadhaarNo).length !== 12) e.push('Aadhaar number must be 12 digits');
       need(a.aadhaarNo, 'Aadhaar number');
       if (a.mobile && digits(a.mobile).length !== 10) e.push('Mobile must be 10 digits');
@@ -74,7 +80,10 @@ export function validateStep(step: StepKey, app: Application, all: Application[]
         if (!/^\d+$/.test(s.knownSinceValue) || !s.knownSinceUnit) e.push('Known since: enter a number and choose months or years');
         else if (knownSinceMonths(s) < MIN_KNOWN_MONTHS) e.push(`Sponsor must have known the applicant for at least ${MIN_KNOWN_MONTHS} months`);
       }
-      if (s.relocated) break;
+      if (s.relocated) {
+        need(s.relocatedDetails, 'Relocation details');
+        break;
+      }
       need(s.name, 'Sponsor name');
       need(s.department, 'Sponsor department');
       need(s.badgeNo, 'Sponsor badge no.');

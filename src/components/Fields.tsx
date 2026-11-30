@@ -59,11 +59,11 @@ export function TextField(
   );
 }
 
-export function TextArea(props: BaseProps & { value: string; onChange: (v: string) => void; rows?: number }) {
-  const { value, onChange, readOnly, rows = 3 } = props;
+export function TextArea(props: BaseProps & { value: string; onChange: (v: string) => void; rows?: number; placeholder?: string }) {
+  const { value, onChange, readOnly, rows = 3, placeholder } = props;
   return (
     <Wrap {...props}>
-      <textarea value={value} rows={rows} readOnly={readOnly} disabled={readOnly} onChange={(e) => onChange(e.target.value)} />
+      <textarea value={value} rows={rows} placeholder={placeholder} readOnly={readOnly} disabled={readOnly} onChange={(e) => onChange(e.target.value)} />
     </Wrap>
   );
 }

@@ -100,6 +100,8 @@ export interface Applicant {
 export interface Sponsor {
   /** Sewadar relocated from another centre (NOC requested): sponsor details become optional. */
   relocated?: boolean;
+  /** Required when relocated: previous centre, old badge no., NOC status etc. */
+  relocatedDetails: string;
   name: string;
   department: string;
   badgeNo: string;
@@ -280,7 +282,7 @@ export function emptyApplication(formNo: number, template: Template = DEFAULT_TE
       medical: { bp: false, diabetes: false, heartDisease: false, asthma: false, epilepsy: false, others: '' },
       applicationDate: today(),
     },
-    sponsor: { relocated: false, name: '', department: '', badgeNo: '', relationship: '', initiated: '', knownSinceValue: '', knownSinceUnit: '' },
+    sponsor: { relocated: false, relocatedDetails: '', name: '', department: '', badgeNo: '', relationship: '', initiated: '', knownSinceValue: '', knownSinceUnit: '' },
     documents: { additional: [], comments: {} },
     review: { documentsReceived: '', remarks: '', departmentAllotted: '', hodName: centre.hods[0]?.name ?? '' },
     badge: { badgeNo: '', area: centre.area, centre: centre.name, enteredBy: '', enteredAt: '' },
@@ -310,6 +312,7 @@ export function normalizeApplication(app: Application): Application {
   }
   s.knownSinceValue ??= '';
   s.knownSinceUnit ??= '';
+  s.relocatedDetails ??= '';
   return app;
 }
 

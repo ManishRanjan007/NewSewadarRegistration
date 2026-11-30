@@ -22,8 +22,8 @@ Every application gets an auto-incremented **Form No.** (set the starting number
 
 | # | Step | Filled by | Captured |
 |---|------|-----------|----------|
-| 1 | Applicant details | Sewadar | All personal details from the form + signature. Addresses are split into Line 1, Line 2 (optional), City, State/UT (dropdown) and Pincode; languages are captured as *To read/write*, *To speak*, *To understand* (all required) |
-| 2 | Sponsor | Sponsor | Name, department, badge no. (`M`/`F` + 4 digits), relationship, initiated, known since (number + months/years, minimum 6 months) + signature. Tick **Relocated** (sewadar moved from another centre, NOC requested) to make all sponsor details optional |
+| 1 | Applicant details | Sewadar | All personal details from the form + signature. Addresses are split into Line 1, Line 2 (optional), City, State/UT (dropdown) and Pincode; languages are captured as *To read/write*, *To speak*, *To understand* (all required). Previous sewa (Dept., Centre, Year) is required; enter `NA` (or click *No previous sewa*) if none |
+| 2 | Sponsor | Sponsor | Name, department, badge no. (`M`/`F` + 4 digits), relationship, initiated, known since (number + months/years, minimum 6 months) + signature. Tick **Relocated** (sewadar moved from another centre, NOC requested) to make all sponsor details optional; a **Details** box (required) then records the previous centre, old badge, NOC status etc. |
 | 3 | Documents & photo | Sewa Samiti desk | Passport photo, photo ID (Aadhaar), address proof, Current Photo (camera or upload), optional additional documents (multiple, e.g. NOC). Each has a comments box. Max 2 MB per file (photos are compressed automatically) |
 | 4 | Sewa Samiti review | HOD Sewa Samiti | Form No. (editable, must be unique), documents received, remarks, department allotted, HOD (from the centre's list) + signature (can reject) |
 | 5 | Badge number | Office | Badge no. (`M`/`F` + 4 digits, must match the applicant's gender, unique), area, centre (after entry in the main sewadar system) |

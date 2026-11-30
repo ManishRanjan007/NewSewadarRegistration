@@ -25,6 +25,17 @@ export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
           {s.relocated ? 'Relocated: sponsor details are optional. Attach the NOC under Additional documents when received.' : 'Tick if the sewadar has moved from another centre/city; sponsor details then become optional.'}
         </small>
       </div>
+      {s.relocated && (
+        <TextArea
+          label="Details"
+          wide
+          required
+          value={s.relocatedDetails}
+          onChange={set('relocatedDetails')}
+          readOnly={ro}
+          placeholder="e.g. previous centre/city, old badge no., department, NOC requested on…"
+        />
+      )}
       <TextField label="Name of the sponsor" required={req} value={s.name} onChange={set('name')} readOnly={ro} />
       <TextField label="Department" required={req} value={s.department} onChange={set('department')} readOnly={ro} />
       <TextField

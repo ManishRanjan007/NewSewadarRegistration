@@ -93,7 +93,9 @@ export function PrintPage() {
 
         <table className="p-table">
           {s.relocated && (
-            <caption className="p-transfer">☑ Relocated from another centre – NOC requested (sponsor details optional)</caption>
+            <caption className="p-transfer">
+              ☑ Relocated from another centre – NOC requested (sponsor details optional){s.relocatedDetails && <> — Details: {s.relocatedDetails}</>}
+            </caption>
           )}
           <thead>
             <tr><th>Name of the Sponsor</th><th>Department</th><th>Badge No.</th><th>Relationship</th><th>Initiated Yes/No</th><th>Known since</th></tr>

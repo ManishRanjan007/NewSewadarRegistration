@@ -68,9 +68,28 @@ export function ApplicantStep({ app, update, readOnly }: StepProps) {
       </Section>
 
       <Section title="Previous sewa">
-        <TextField label="Previous sewa experience - Dept." value={a.prevSewaDept} onChange={set('prevSewaDept')} readOnly={ro} />
-        <TextField label="Centre" value={a.prevSewaCentre} onChange={set('prevSewaCentre')} readOnly={ro} />
-        <TextField label="Year" inputMode="numeric" maxLength={4} value={a.prevSewaYear} onChange={set('prevSewaYear')} readOnly={ro} />
+        <TextField label="Previous sewa experience - Dept." required placeholder="NA if none" value={a.prevSewaDept} onChange={set('prevSewaDept')} readOnly={ro} />
+        <TextField label="Centre" required placeholder="NA if none" value={a.prevSewaCentre} onChange={set('prevSewaCentre')} readOnly={ro} />
+        <TextField label="Year" required placeholder="e.g. 2020 or NA" maxLength={4} value={a.prevSewaYear} onChange={(v) => set('prevSewaYear')(/^na$/i.test(v) ? 'NA' : v)} readOnly={ro} hint="4-digit year, or NA" />
+        {!ro && (
+          <div className="field wide">
+            <div className="row">
+              <button
+                type="button"
+                className="btn small"
+                onClick={() =>
+                  update((d) => {
+                    d.applicant.prevSewaDept = 'NA';
+                    d.applicant.prevSewaCentre = 'NA';
+                    d.applicant.prevSewaYear = 'NA';
+                  })
+                }
+              >
+                No previous sewa (fill NA)
+              </button>
+            </div>
+          </div>
+        )}
       </Section>
 
       <Section title="Medical ailments">
