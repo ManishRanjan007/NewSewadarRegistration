@@ -31,9 +31,9 @@ Every application gets an auto-incremented **Form No.** (set the starting number
 
 - Each step is validated before it can be completed. Drafts can be saved at any time.
 - Completed steps can still be edited (changes are re-validated and logged in the history with the user's name).
-- **Sewa Samiti review** shows the full application (details, signatures and document buttons) above the review form.
-- **Final approval** has a **Review application** button that opens the application in the print-form layout (logo,
-  centre address, current photo, separate First/Middle/Last name and contact fields, signatures) plus the attached documents; the
+- **Sewa Samiti review** and **Final approval** show the application in the print-form layout (same shape as the paper
+  form: logo, centre address, current photo, all fields and signatures) followed by a **Documents** section of clickable
+  thumbnails. Sewa Samiti review shows it above the review form; Final approval opens it from **Review application**, and the
   signatory must click **Mark as reviewed** before approving.
 - Documents open in a built-in viewer (images and PDFs) with *Open in new tab* / *Download*.
 - Completed/rejected applications are read-only until **Reopen**.

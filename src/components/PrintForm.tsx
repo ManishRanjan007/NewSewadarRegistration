@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import rssbLogo from '../assets/rssb-logo.jpg';
-import { DocButton } from './DocViewer';
+import { DocButton, DocViewer } from './DocViewer';
 import { DOC_LABELS, findCentre, formatAddress, formatKnownSince, type Application, type Attachment, type DocKey, type Signature, type Template } from '../types';
 
 const fmt = (d: string) => (d ? d.split('-').reverse().join('/') : '');
@@ -17,8 +17,26 @@ function F({ label, children, grow }: { label: string; children?: ReactNode; gro
 
 const Sig = ({ s }: { s?: Signature }) => (s ? <img className="psig" src={s.dataUrl} alt="signature" /> : null);
 
-/** The filled application in the original paper layout, followed by the attached documents. */
-export function PrintForm({ app, template }: { app: Application; template: Template }) {
+/** Clickable thumbnail that opens the document in the viewer. */
+function DocTile({ label, att, comment }: { label: string; att?: Attachment; comment?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`doc-tile${att ? '' : ' missing'}`}>
+      <button type="button" className="doc-tile-thumb" disabled={!att} onClick={() => setOpen(true)} title={att ? `Open ${label}` : undefined}>
+        {!att ? <span>Not provided</span> : att.type.startsWith('image/') ? <img src={att.dataUrl} alt={label} /> : <span className="doc-tile-pdf">📄 PDF<br /><small>{att.name}</small></span>}
+      </button>
+      <strong className="small">{label}</strong>
+      {comment?.trim() && <span className="small muted">Comments: {comment}</span>}
+      {open && att && <DocViewer title={label} attachment={att} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/**
+ * The filled application in the original paper layout, followed by the attached documents.
+ * `review` shows the documents as clickable tiles (for on-screen checking) instead of full-size printable images.
+ */
+export function PrintForm({ app, template, review }: { app: Application; template: Template; review?: boolean }) {
   const centre = findCentre(template, app.badge.centre);
   const a = app.applicant;
   const s = app.sponsor;
@@ -103,8 +121,15 @@ export function PrintForm({ app, template }: { app: Application; template: Templ
       </div>
 
       <div className="paper attachments-page">
-        <h3>Form No. {app.formNo} — Attached documents</h3>
+        <h3>Form No. {app.formNo} — {review ? 'Documents (click to open)' : 'Attached documents'}</h3>
         {additionalComment && <p><strong>Additional documents – comments:</strong> {additionalComment}</p>}
+        {review ? (
+          <div className="doc-tiles">
+            {attachments.map(([label, att, comment]) => (
+              <DocTile key={label} label={label} att={att} comment={comment} />
+            ))}
+          </div>
+        ) : (
         <div className="att-grid">
           {attachments.map(([label, att, comment]) => (
             <figure key={label}>
@@ -114,6 +139,7 @@ export function PrintForm({ app, template }: { app: Application; template: Templ
             </figure>
           ))}
         </div>
+        )}
       </div>
     </>
   );

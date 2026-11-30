@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ApplicationSummary } from '../components/ApplicationSummary';
 import { PrintForm } from '../components/PrintForm';
 import { AttachmentField, AttachmentListField } from '../components/AttachmentField';
 import { RadioGroup, Section, SelectField, TextArea, TextField } from '../components/Fields';
@@ -131,8 +130,10 @@ export function ReviewStep({ app, update, readOnly: ro, template }: StepProps) {
   return (
     <>
       <details className="summary-details" open={!ro}>
-        <summary>📋 Application details, signatures & documents</summary>
-        <ApplicationSummary app={app} upTo="Review" />
+        <summary>📋 Application form, signatures & documents</summary>
+        <div className="form-preview">
+          <PrintForm app={app} template={template} review />
+        </div>
       </details>
       <Section title="For office use only - Sewa Samiti review">
         <TextField
@@ -235,7 +236,7 @@ export function ApprovalStep({ app, update, readOnly: ro, template }: StepProps)
               <button type="button" className="btn small" onClick={() => setReviewing(false)}>✕ Close</button>
             </div>
             <div className="review-body">
-              <PrintForm app={app} template={template} />
+              <PrintForm app={app} template={template} review />
             </div>
             <div className="row">
               {!ro && (
