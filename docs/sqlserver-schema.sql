@@ -21,8 +21,14 @@ CREATE TABLE dbo.Applications (
     BadgeNo             NVARCHAR(30) NULL,
     Area                NVARCHAR(100) NULL,
     Centre              NVARCHAR(100) NULL,
-    IsTransfer          BIT NOT NULL DEFAULT 0,        -- transfer from another centre: sponsor details optional
+    ResidenceCity       NVARCHAR(100) NULL,
+    ResidenceState      NVARCHAR(60) NULL,
+    ResidencePincode    CHAR(6) NULL,
+    IsRelocated         BIT NOT NULL DEFAULT 0,        -- relocated from another centre (NOC requested): sponsor details optional
 
+    -- ApplicantJson keeps the full section, incl. residenceAddress/officeAddress as
+    -- { line1, line2, city, state, pincode } and languagesReadWrite/languagesSpeak/languagesUnderstand.
+    -- SponsorJson keeps knownSinceValue (number) + knownSinceUnit ('Months' | 'Years'), minimum 6 months.
     ApplicantJson       NVARCHAR(MAX) NOT NULL CHECK (ISJSON(ApplicantJson) = 1),
     SponsorJson         NVARCHAR(MAX) NULL CHECK (ISJSON(SponsorJson) = 1),
     ReviewJson          NVARCHAR(MAX) NULL CHECK (ISJSON(ReviewJson) = 1),
@@ -73,6 +79,7 @@ CREATE TABLE dbo.ApplicationSignatures (
     SignerName      NVARCHAR(150) NULL,
     ImagePng        VARBINARY(MAX) NOT NULL,
     SignedAt        DATETIME2 NOT NULL,
+    FromSavedSignature BIT NOT NULL DEFAULT 0,      -- applied from the centre template's saved signature
     CONSTRAINT UQ_ApplicationSignatures UNIQUE (ApplicationId, SignerRole)
 );
 
@@ -98,15 +105,27 @@ CREATE TABLE dbo.Users (
     CreatedAt       DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
 );
 
--- Template: centres (name -> address printed under "RADHA SOAMI SATSANG BEAS")
+-- Template: centres (name -> address printed under "RADHA SOAMI SATSANG BEAS"), default area and signers
 CREATE TABLE dbo.Centres (
     Id              INT IDENTITY PRIMARY KEY,
     Name            NVARCHAR(100) NOT NULL UNIQUE,
     Address         NVARCHAR(1000) NOT NULL,
+    Area            NVARCHAR(100) NOT NULL DEFAULT 'B1',
     SortOrder       INT NOT NULL DEFAULT 0              -- lowest = default centre
 );
 
--- Template defaults and other key/value settings (e.g. HodName, SignatoryName)
+-- HOD Sewa Samiti list and Authorized Signatory per centre, with optional saved signature
+CREATE TABLE dbo.CentreSigners (
+    Id              INT IDENTITY PRIMARY KEY,
+    CentreId        INT NOT NULL REFERENCES dbo.Centres(Id) ON DELETE CASCADE,
+    SignerRole      VARCHAR(30) NOT NULL CHECK (SignerRole IN ('HodSewaSamiti','AuthorizedSignatory')),
+    Name            NVARCHAR(150) NOT NULL,
+    SignaturePng    VARBINARY(MAX) NULL,
+    SortOrder       INT NOT NULL DEFAULT 0              -- lowest HOD = default HOD
+);
+CREATE UNIQUE INDEX UQ_CentreSigners_Signatory ON dbo.CentreSigners(CentreId) WHERE SignerRole = 'AuthorizedSignatory';
+
+-- Other key/value settings (e.g. NextFormNo)
 CREATE TABLE dbo.Settings (
     [Key]           NVARCHAR(50)  PRIMARY KEY,
     [Value]         NVARCHAR(MAX) NULL

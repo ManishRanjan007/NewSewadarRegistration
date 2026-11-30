@@ -4,8 +4,8 @@ import { useAuth, useCurrentUser } from '../auth';
 import { repo } from '../data';
 import { ApplicantStep } from '../steps/ApplicantStep';
 import { ApprovalStep, BadgeStep, DocumentsStep, ReviewStep, SponsorStep } from '../steps/OtherSteps';
-import { fullName, STEPS, statusLabel, stepIndex, DEFAULT_TEMPLATE, type Application, type StepKey, type Template } from '../types';
-import { validateStep, type StepProps, type Updater } from '../workflow';
+import { findCentre, fullName, STEPS, statusLabel, stepIndex, DEFAULT_TEMPLATE, type Application, type StepKey, type Template } from '../types';
+import { validateFormNo, validateStep, type StepProps, type Updater } from '../workflow';
 
 const STEP_COMPONENTS: Record<StepKey, (p: StepProps) => JSX.Element> = {
   Applicant: ApplicantStep,
@@ -45,10 +45,11 @@ export function ApplicationPage() {
     Promise.all([repo.get(Number(id)), repo.getTemplate()]).then(([a, t]) => {
       setTemplate(t);
       if (a && a.status !== 'Completed' && a.status !== 'Rejected') {
-        // Fill default names from Settings → Template if they were left blank.
-        if (!a.review.hodName && !a.review.signature) a.review.hodName = t.hodName;
-        if (!a.approval.signatoryName && !a.approval.signature) a.approval.signatoryName = t.signatoryName;
-        if (!a.badge.area && !a.badge.badgeNo) a.badge.area = t.area;
+        // Fill default names from the centre's template (Settings → Template) if they were left blank.
+        const c = findCentre(t, a.badge.centre);
+        if (!a.review.hodName && !a.review.signature) a.review.hodName = c.hods[0]?.name ?? '';
+        if (!a.approval.signatoryName && !a.approval.signature) a.approval.signatoryName = c.signatory.name;
+        if (!a.badge.area && !a.badge.badgeNo) a.badge.area = c.area;
       }
       setApp(a ?? null);
       if (a) setActive(STEPS[Math.min(stepIndex(a), STEPS.length - 1)].key);
@@ -104,6 +105,8 @@ export function ApplicationPage() {
 
   const saveDraft = async () => {
     const next = cloneApp(app);
+    const formNoErrs = validateFormNo(next, all);
+    if (formNoErrs.length) return setErrors(formNoErrs);
     if (!isCurrentStep) {
       // Editing a step that was already completed: it must stay valid.
       const errs = validateStep(active, next, all);

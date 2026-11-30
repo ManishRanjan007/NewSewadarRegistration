@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { DOC_LABELS, fullName, STEPS, type Application, type Signature, type StepKey } from '../types';
+import { DOC_LABELS, formatAddress, formatKnownSince, fullName, STEPS, type Application, type Signature, type StepKey } from '../types';
 import { DocButton } from './DocViewer';
 
 const fmtDate = (d: string) => (d ? d.split('-').reverse().join('/') : '');
@@ -73,16 +73,17 @@ export function ApplicationSummary({ app, upTo }: { app: Application; upTo: Step
               ['Qualification', a.qualification],
               ['Occupation', a.occupation],
               ['Nature of work', a.natureOfWork],
-              ['Residence address', a.residenceAddress],
-              ['Office address', a.officeAddress],
+              ['Residence address', formatAddress(a.residenceAddress)],
+              ['Office address', formatAddress(a.officeAddress)],
               ['Residence landline', a.residenceLandline],
               ['Office landline', a.officeLandline],
               ['Email', a.email],
               ['Emergency contact', [a.emergencyContactPerson, a.emergencyContactNo, a.emergencyRelationship && `(${a.emergencyRelationship})`].filter(Boolean).join(' ')],
               ['Initiated (Naam Daan)', a.initiated === 'Yes' ? `Yes — ${fmtDate(a.initiatedOn)} ${a.placeOfInitiation ? `at ${a.placeOfInitiation}` : ''}` : a.initiated],
               ...(a.initiated === 'No' ? ([['Satsangi in family', a.familySatsangiDetails]] as [string, ReactNode][]) : []),
-              ['Languages (read & write)', a.languagesReadWrite],
-              ['Languages (speak)', a.languagesSpeak],
+              ['Languages – to read/write', a.languagesReadWrite],
+              ['Languages – to speak', a.languagesSpeak],
+              ['Languages – to understand', a.languagesUnderstand],
               ['Previous sewa', [a.prevSewaDept, a.prevSewaCentre, a.prevSewaYear].filter(Boolean).join(', ')],
               ['Medical ailments', medical || 'None'],
               ['Application date', fmtDate(a.applicationDate)],
@@ -96,13 +97,13 @@ export function ApplicationSummary({ app, upTo }: { app: Application; upTo: Step
         <Block title="2. Sponsor">
           <Rows
             rows={[
-              ['Transfer (from another centre)', s.transfer ? 'Yes — sponsor details optional' : 'No'],
+              ['Relocated (from another centre, NOC)', s.relocated ? 'Yes — sponsor details optional' : 'No'],
               ['Name', s.name],
               ['Department', s.department],
               ['Badge no.', s.badgeNo],
               ['Relationship', s.relationship],
               ['Initiated', s.initiated],
-              ['Known since', s.knownSince],
+              ['Known since', formatKnownSince(s)],
             ]}
           />
           <SignatureBox label="Signature of sponsor" sig={s.signature} name={s.name} />
@@ -127,7 +128,7 @@ export function ApplicationSummary({ app, upTo }: { app: Application; upTo: Step
       )}
 
       {show('Review') && (
-        <Block title="4. Samiti review">
+        <Block title="4. Sewa Samiti review">
           <Rows
             rows={[
               ['Documents received', app.review.documentsReceived],

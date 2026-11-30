@@ -2,7 +2,7 @@ export const STEPS = [
   { key: 'Applicant', label: 'Applicant details', who: 'Sewadar (applicant)' },
   { key: 'Sponsor', label: 'Sponsor', who: 'Sponsor' },
   { key: 'Documents', label: 'Documents & photo', who: 'Sewa Samiti desk' },
-  { key: 'Review', label: 'Samiti review', who: 'HOD Sewa Samiti' },
+  { key: 'Review', label: 'Sewa Samiti review', who: 'HOD Sewa Samiti' },
   { key: 'Badge', label: 'Badge number', who: 'Office (after entry in main system)' },
   { key: 'Approval', label: 'Final approval', who: 'Authorized Signatory' },
 ] as const;
@@ -14,7 +14,36 @@ export interface Signature {
   dataUrl: string;
   signedAt: string;
   uploaded?: boolean;
+  /** Applied from the saved signature in Settings → Template. */
+  saved?: boolean;
 }
+
+export interface Address {
+  /** Flat no., building (mandatory for residence). */
+  line1: string;
+  /** Street (optional). */
+  line2: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
+export const emptyAddress = (): Address => ({ line1: '', line2: '', city: '', state: '', pincode: '' });
+
+export const isAddressEmpty = (a?: Address) => !a || !Object.values(a).some((v) => v.trim());
+
+/** Single line used on the printed form and summaries. */
+export const formatAddress = (a?: Address) =>
+  a ? [a.line1, a.line2, a.city, [a.state, a.pincode].filter((x) => x.trim()).join(' – ')].filter((x) => x.trim()).join(', ') : '';
+
+export const INDIAN_STATES = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
+  'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+  'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+  // Union territories
+  'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
+  'Ladakh', 'Lakshadweep', 'Puducherry',
+] as const;
 
 export interface Attachment {
   name: string;
@@ -37,8 +66,8 @@ export interface Applicant {
   qualification: string;
   occupation: string;
   natureOfWork: string;
-  residenceAddress: string;
-  officeAddress: string;
+  residenceAddress: Address;
+  officeAddress: Address;
   residenceLandline: string;
   officeLandline: string;
   mobile: string;
@@ -52,6 +81,7 @@ export interface Applicant {
   familySatsangiDetails: string;
   languagesReadWrite: string;
   languagesSpeak: string;
+  languagesUnderstand: string;
   prevSewaDept: string;
   prevSewaCentre: string;
   prevSewaYear: string;
@@ -68,16 +98,31 @@ export interface Applicant {
 }
 
 export interface Sponsor {
-  /** Transfer from another centre: sponsor details become optional. */
-  transfer?: boolean;
+  /** Sewadar relocated from another centre (NOC requested): sponsor details become optional. */
+  relocated?: boolean;
   name: string;
   department: string;
   badgeNo: string;
   relationship: string;
   initiated: '' | 'Yes' | 'No';
-  knownSince: string;
+  /** How long the sponsor has known the applicant, e.g. 2 + Years. Minimum 6 months. */
+  knownSinceValue: string;
+  knownSinceUnit: '' | 'Months' | 'Years';
   signature?: Signature;
 }
+
+export const MIN_KNOWN_MONTHS = 6;
+
+export const knownSinceMonths = (s: Sponsor) => {
+  const n = Number(s.knownSinceValue);
+  return s.knownSinceUnit === 'Years' ? n * 12 : n;
+};
+
+export const formatKnownSince = (s: Sponsor) => {
+  if (!s.knownSinceValue) return '';
+  const unit = s.knownSinceUnit || 'Months';
+  return `${s.knownSinceValue} ${Number(s.knownSinceValue) === 1 ? unit.slice(0, -1) : unit}`.toLowerCase();
+};
 
 export interface Documents {
   passportPhoto?: Attachment;
@@ -143,20 +188,29 @@ export interface User {
   createdAt: string;
 }
 
+/** A named signer with an optional saved signature. */
+export interface Signer {
+  name: string;
+  signature?: Signature;
+}
+
 export interface CentreTemplate {
   /** Shown after "RADHA SOAMI SATSANG BEAS," e.g. "Bengaluru Centre". */
   name: string;
   address: string;
+  /** HOD Sewa Samiti list; the first one is the default. */
+  hods: Signer[];
+  signatory: Signer;
+  /** Default Area on the Badge step. */
+  area: string;
 }
 
 export interface Template {
   /** The first centre is the default for new applications. */
   centres: CentreTemplate[];
-  hodName: string;
-  signatoryName: string;
-  /** Default Area on the Badge step. */
-  area: string;
 }
+
+export const DEFAULT_AREA = 'B1';
 
 export const DEFAULT_TEMPLATE: Template = {
   centres: [
@@ -164,12 +218,27 @@ export const DEFAULT_TEMPLATE: Template = {
       name: 'Bengaluru Centre',
       address:
         "P.O Box No. 7317, 'Paradise Valley', 15th KM., Tumkur Road, Nagasandra Post,\nBengaluru – 560 073, Phone: 080-2839 2396 Email: sewasamiti.bengaluru@gmail.com",
+      hods: [],
+      signatory: { name: '' },
+      area: DEFAULT_AREA,
     },
   ],
-  hodName: '',
-  signatoryName: '',
-  area: 'B1',
 };
+
+/** Upgrades templates saved by older versions (global HOD / signatory / area). */
+export function normalizeTemplate(saved: unknown): Template {
+  const old = (saved ?? {}) as { centres?: Partial<CentreTemplate>[]; hodName?: string; signatoryName?: string; area?: string };
+  const centres = (old.centres?.length ? old.centres : DEFAULT_TEMPLATE.centres).map(
+    (c): CentreTemplate => ({
+      name: c.name ?? '',
+      address: c.address ?? '',
+      hods: c.hods ?? (old.hodName ? [{ name: old.hodName }] : []),
+      signatory: c.signatory ?? { name: old.signatoryName ?? '' },
+      area: c.area ?? old.area ?? DEFAULT_AREA,
+    }),
+  );
+  return { centres };
+}
 
 export const findCentre = (t: Template, name: string): CentreTemplate =>
   t.centres.find((c) => c.name === name) ?? t.centres[0] ?? DEFAULT_TEMPLATE.centres[0];
@@ -195,6 +264,7 @@ export const today = () => new Date().toISOString().slice(0, 10);
 
 export function emptyApplication(formNo: number, template: Template = DEFAULT_TEMPLATE): Application {
   const now = new Date().toISOString();
+  const centre = template.centres[0] ?? DEFAULT_TEMPLATE.centres[0];
   return {
     formNo,
     status: 'Applicant',
@@ -203,20 +273,44 @@ export function emptyApplication(formNo: number, template: Template = DEFAULT_TE
     applicant: {
       firstName: '', middleName: '', lastName: '', relationType: '', relationName: '', aadhaarNo: '',
       dob: '', gender: '', married: '', bloodGroup: '', qualification: '', occupation: '', natureOfWork: '',
-      residenceAddress: '', officeAddress: '', residenceLandline: '', officeLandline: '', mobile: '', email: '',
+      residenceAddress: emptyAddress(), officeAddress: emptyAddress(), residenceLandline: '', officeLandline: '', mobile: '', email: '',
       emergencyContactPerson: '', emergencyContactNo: '', emergencyRelationship: '',
       initiated: '', initiatedOn: '', placeOfInitiation: '', familySatsangiDetails: '',
-      languagesReadWrite: '', languagesSpeak: '', prevSewaDept: '', prevSewaCentre: '', prevSewaYear: '',
+      languagesReadWrite: '', languagesSpeak: '', languagesUnderstand: '', prevSewaDept: '', prevSewaCentre: '', prevSewaYear: '',
       medical: { bp: false, diabetes: false, heartDisease: false, asthma: false, epilepsy: false, others: '' },
       applicationDate: today(),
     },
-    sponsor: { transfer: false, name: '', department: '', badgeNo: '', relationship: '', initiated: '', knownSince: '' },
+    sponsor: { relocated: false, name: '', department: '', badgeNo: '', relationship: '', initiated: '', knownSinceValue: '', knownSinceUnit: '' },
     documents: { additional: [], comments: {} },
-    review: { documentsReceived: '', remarks: '', departmentAllotted: '', hodName: template.hodName },
-    badge: { badgeNo: '', area: template.area, centre: template.centres[0]?.name ?? '', enteredBy: '', enteredAt: '' },
-    approval: { signatoryName: template.signatoryName, remarks: '', reviewed: false },
+    review: { documentsReceived: '', remarks: '', departmentAllotted: '', hodName: centre.hods[0]?.name ?? '' },
+    badge: { badgeNo: '', area: centre.area, centre: centre.name, enteredBy: '', enteredAt: '' },
+    approval: { signatoryName: centre.signatory.name, remarks: '', reviewed: false },
     history: [{ at: now, action: 'Application created' }],
   };
+}
+
+const addressFromLegacy = (v: unknown): Address => (typeof v === 'string' ? { ...emptyAddress(), line1: v } : { ...emptyAddress(), ...(v as Partial<Address>) });
+
+/** Upgrades applications saved by older versions (string addresses, "transfer", free-text "known since"). */
+export function normalizeApplication(app: Application): Application {
+  const a = app.applicant as Applicant & Record<string, unknown>;
+  a.residenceAddress = addressFromLegacy(a.residenceAddress);
+  a.officeAddress = addressFromLegacy(a.officeAddress);
+  a.languagesUnderstand ??= '';
+  const s = app.sponsor as Sponsor & { transfer?: boolean; knownSince?: string };
+  if (s.transfer !== undefined) {
+    s.relocated ??= s.transfer;
+    delete s.transfer;
+  }
+  if (s.knownSince !== undefined) {
+    const m = /(\d+)\s*(m|y)?/i.exec(s.knownSince);
+    s.knownSinceValue ??= m?.[1] ?? '';
+    s.knownSinceUnit ??= m?.[2]?.toLowerCase() === 'm' ? 'Months' : m ? 'Years' : '';
+    delete s.knownSince;
+  }
+  s.knownSinceValue ??= '';
+  s.knownSinceUnit ??= '';
+  return app;
 }
 
 export const fullName = (a: Applicant) => [a.firstName, a.middleName, a.lastName].filter(Boolean).join(' ');

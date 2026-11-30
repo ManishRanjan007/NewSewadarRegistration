@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Attachment } from '../types';
 import { DocViewer } from './DocViewer';
-import { compressImage, fileToStoredDataUrl } from './image';
+import { compressToLimit, fileToStoredDataUrl } from './image';
+
+const SIZE_HINT = 'Max 2 MB per file (photos are compressed automatically)';
 
 interface Props {
   label: string;
@@ -20,7 +22,7 @@ function CommentBox({ value, onChange, readOnly }: { value?: string; onChange?: 
   if (!onChange || (readOnly && !value)) return null;
   return (
     <label className="doc-comment">
-      <span className="muted small">Comments (optional)</span>
+      <span className="muted small">Comments</span>
       <textarea rows={2} value={value ?? ''} readOnly={readOnly} disabled={readOnly} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
@@ -88,6 +90,7 @@ export function AttachmentField({ label, value, onChange, readOnly, required, al
         </div>
       )}
       {hint && <small className="hint">{hint}</small>}
+      {!readOnly && <small className="hint">{SIZE_HINT}</small>}
       {error && <small className="error">{error}</small>}
       <CommentBox value={comment} onChange={onCommentChange} readOnly={readOnly} />
       <input ref={fileRef} type="file" hidden accept={allowPdf ? 'image/*,application/pdf' : 'image/*'}
@@ -100,7 +103,11 @@ export function AttachmentField({ label, value, onChange, readOnly, required, al
           onClose={() => setCameraOpen(false)}
           onCapture={async (dataUrl) => {
             setCameraOpen(false);
-            onChange({ name: `${label}.jpg`, type: 'image/jpeg', dataUrl: await compressImage(dataUrl), addedAt: new Date().toISOString() });
+            try {
+              onChange({ name: `${label}.jpg`, type: 'image/jpeg', dataUrl: await compressToLimit(dataUrl), addedAt: new Date().toISOString() });
+            } catch (e) {
+              setError((e as Error).message);
+            }
           }}
         />
       )}
@@ -173,6 +180,7 @@ export function AttachmentListField({ label, value = [], onChange, readOnly, hin
         </div>
       )}
       {hint && <small className="hint">{hint}</small>}
+      {!readOnly && <small className="hint">{SIZE_HINT}</small>}
       {error && <small className="error">{error}</small>}
       <CommentBox value={comment} onChange={onCommentChange} readOnly={readOnly} />
       <input ref={fileRef} type="file" hidden multiple accept="image/*,application/pdf"
@@ -185,7 +193,11 @@ export function AttachmentListField({ label, value = [], onChange, readOnly, hin
           onClose={() => setCameraOpen(false)}
           onCapture={async (dataUrl) => {
             setCameraOpen(false);
-            onChange([...value, { name: `Additional document ${value.length + 1}.jpg`, type: 'image/jpeg', dataUrl: await compressImage(dataUrl), addedAt: new Date().toISOString() }]);
+            try {
+              onChange([...value, { name: `Additional document ${value.length + 1}.jpg`, type: 'image/jpeg', dataUrl: await compressToLimit(dataUrl), addedAt: new Date().toISOString() }]);
+            } catch (e) {
+              setError((e as Error).message);
+            }
           }}
         />
       )}

@@ -1,4 +1,4 @@
-import { RadioGroup, Section, SelectField, TextArea, TextField } from '../components/Fields';
+import { AddressFields, RadioGroup, Section, SelectField, TextArea, TextField } from '../components/Fields';
 import { SignatureField } from '../components/SignatureField';
 import type { Applicant } from '../types';
 import { BLOOD_GROUPS, type StepProps } from '../workflow';
@@ -28,23 +28,24 @@ export function ApplicantStep({ app, update, readOnly }: StepProps) {
         <TextField label="Aadhaar card no." required inputMode="numeric" maxLength={14} value={a.aadhaarNo} onChange={set('aadhaarNo')} readOnly={ro} />
         <TextField label="Date of birth" required type="date" value={a.dob} onChange={set('dob')} readOnly={ro} />
         <RadioGroup name="gender" label="Gender" required value={a.gender} options={['Male', 'Female'] as const} onChange={set('gender')} readOnly={ro} />
-        <RadioGroup name="married" label="Married" value={a.married} options={['Yes', 'No'] as const} onChange={set('married')} readOnly={ro} />
+        <RadioGroup name="married" label="Married" required value={a.married} options={['Yes', 'No'] as const} onChange={set('married')} readOnly={ro} />
         <SelectField label="Blood group" value={a.bloodGroup} options={BLOOD_GROUPS} onChange={set('bloodGroup')} readOnly={ro} />
-        <TextField label="Qualification" value={a.qualification} onChange={set('qualification')} readOnly={ro} />
-        <TextField label="Occupation" value={a.occupation} onChange={set('occupation')} readOnly={ro} />
+        <TextField label="Qualification" required value={a.qualification} onChange={set('qualification')} readOnly={ro} />
+        <TextField label="Occupation" required value={a.occupation} onChange={set('occupation')} readOnly={ro} />
         <TextField label="Nature of work" value={a.natureOfWork} onChange={set('natureOfWork')} readOnly={ro} />
       </Section>
 
       <Section title="Address & contact">
-        <TextArea label="Residence address" required wide value={a.residenceAddress} onChange={set('residenceAddress')} readOnly={ro} />
-        <TextArea label="Office address" wide value={a.officeAddress} onChange={set('officeAddress')} readOnly={ro} />
+        <AddressFields title="Residence address" required value={a.residenceAddress} onChange={set('residenceAddress')} readOnly={ro} />
+        <AddressFields title="Office address" hint="optional" value={a.officeAddress} onChange={set('officeAddress')} readOnly={ro} />
+        <div className="wide subhead">Contact</div>
         <TextField label="Residence landline" inputMode="tel" value={a.residenceLandline} onChange={set('residenceLandline')} readOnly={ro} />
         <TextField label="Office landline" inputMode="tel" value={a.officeLandline} onChange={set('officeLandline')} readOnly={ro} />
         <TextField label="Mobile" required inputMode="tel" maxLength={13} value={a.mobile} onChange={set('mobile')} readOnly={ro} />
         <TextField label="Personal email ID" type="email" value={a.email} onChange={set('email')} readOnly={ro} />
         <TextField label="Emergency contact person" required value={a.emergencyContactPerson} onChange={set('emergencyContactPerson')} readOnly={ro} />
         <TextField label="Emergency contact no." required inputMode="tel" value={a.emergencyContactNo} onChange={set('emergencyContactNo')} readOnly={ro} />
-        <TextField label="Relationship" value={a.emergencyRelationship} onChange={set('emergencyRelationship')} readOnly={ro} />
+        <TextField label="Relationship" required value={a.emergencyRelationship} onChange={set('emergencyRelationship')} readOnly={ro} />
       </Section>
 
       <Section title="Initiation">
@@ -60,9 +61,13 @@ export function ApplicantStep({ app, update, readOnly }: StepProps) {
         )}
       </Section>
 
-      <Section title="Languages & previous sewa">
-        <TextField label="Languages known - to read & write" wide value={a.languagesReadWrite} onChange={set('languagesReadWrite')} readOnly={ro} />
-        <TextField label="Languages known - to speak" wide value={a.languagesSpeak} onChange={set('languagesSpeak')} readOnly={ro} />
+      <Section title="Languages known">
+        <TextField label="To Read/Write" required wide placeholder="e.g. Hindi, English" value={a.languagesReadWrite} onChange={set('languagesReadWrite')} readOnly={ro} />
+        <TextField label="To Speak" required wide placeholder="e.g. Hindi, English, Kannada" value={a.languagesSpeak} onChange={set('languagesSpeak')} readOnly={ro} />
+        <TextField label="To Understand" required wide placeholder="e.g. Hindi, English, Kannada, Tamil" value={a.languagesUnderstand} onChange={set('languagesUnderstand')} readOnly={ro} />
+      </Section>
+
+      <Section title="Previous sewa">
         <TextField label="Previous sewa experience - Dept." value={a.prevSewaDept} onChange={set('prevSewaDept')} readOnly={ro} />
         <TextField label="Centre" value={a.prevSewaCentre} onChange={set('prevSewaCentre')} readOnly={ro} />
         <TextField label="Year" inputMode="numeric" maxLength={4} value={a.prevSewaYear} onChange={set('prevSewaYear')} readOnly={ro} />

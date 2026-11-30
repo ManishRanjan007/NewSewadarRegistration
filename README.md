@@ -22,21 +22,22 @@ Every application gets an auto-incremented **Form No.** (set the starting number
 
 | # | Step | Filled by | Captured |
 |---|------|-----------|----------|
-| 1 | Applicant details | Sewadar | All personal details from the form + signature |
-| 2 | Sponsor | Sponsor | Name, department, badge no. (`M`/`F` + 4 digits), relationship, initiated, known since + signature. Tick **Transfer** (from another centre) to make all sponsor details optional |
-| 3 | Documents & photo | Sewa Samiti desk | Passport photo, photo ID (Aadhaar), address proof, Current Photo (camera or upload), optional additional documents (multiple). Each has an optional comments box |
-| 4 | Samiti review | HOD Sewa Samiti | Documents received, remarks, department allotted + signature (can reject) |
+| 1 | Applicant details | Sewadar | All personal details from the form + signature. Addresses are split into Line 1, Line 2 (optional), City, State/UT (dropdown) and Pincode; languages are captured as *To read/write*, *To speak*, *To understand* (all required) |
+| 2 | Sponsor | Sponsor | Name, department, badge no. (`M`/`F` + 4 digits), relationship, initiated, known since (number + months/years, minimum 6 months) + signature. Tick **Relocated** (sewadar moved from another centre, NOC requested) to make all sponsor details optional |
+| 3 | Documents & photo | Sewa Samiti desk | Passport photo, photo ID (Aadhaar), address proof, Current Photo (camera or upload), optional additional documents (multiple, e.g. NOC). Each has a comments box. Max 2 MB per file (photos are compressed automatically) |
+| 4 | Sewa Samiti review | HOD Sewa Samiti | Form No. (editable, must be unique), documents received, remarks, department allotted, HOD (from the centre's list) + signature (can reject) |
 | 5 | Badge number | Office | Badge no. (`M`/`F` + 4 digits, must match the applicant's gender, unique), area, centre (after entry in the main sewadar system) |
 | 6 | Final approval | Authorized Signatory | Name, remarks + signature (can reject) |
 
 - Each step is validated before it can be completed. Drafts can be saved at any time.
 - Completed steps can still be edited (changes are re-validated and logged in the history with the user's name).
-- **Samiti review** shows the full application (details, signatures and document buttons) above the review form.
+- **Sewa Samiti review** shows the full application (details, signatures and document buttons) above the review form.
 - **Final approval** has a **Review application** button that opens everything (incl. review and badge details); the
   signatory must click **Mark as reviewed** before approving.
 - Documents open in a built-in viewer (images and PDFs) with *Open in new tab* / *Download*.
 - Completed/rejected applications are read-only until **Reopen**.
 - **Print / view form** renders the filled form in the original paper layout (RSSB logo under the form number) plus a page with the attached documents and their comments.
+  Split addresses are printed on one line as before; the stored data (and backup JSON) keeps the separate fields.
 
 ## Logins and access
 
@@ -49,11 +50,15 @@ Every application gets an auto-incremented **Form No.** (set the starting number
 
 ## Settings > Template (admin only)
 
-- **Centres**: list of centre name → address. The name is printed as "RADHA SOAMI SATSANG BEAS, &lt;CENTRE&gt;" with
-  the address underneath (one line per line in the address box). The first centre is the default; **Centre** in the
-  Badge step is chosen from this list and decides the header/footer printed on the form.
-- **HOD Sewa Samiti** and **Authorized Signatory**: default names pre-filled on new applications (still editable per application).
-- **Area**: default Area pre-filled on the Badge step (initially `B1`; still editable per application).
+- **Centres**: each centre has a name, address, default **Area** (initially `B1`), a list of **HOD Sewa Samiti** and an
+  **Authorized Signatory**. The name is printed as "RADHA SOAMI SATSANG BEAS, &lt;CENTRE&gt;" with the address underneath
+  (one line per line in the address box). The first centre is the default; **Centre** in the Badge step is chosen from
+  this list and decides the header/footer printed on the form.
+- **HOD Sewa Samiti**: the first in the list is the default; the Sewa Samiti review step offers the list as a dropdown.
+- **Saved signatures** (optional) for each HOD and the Authorized Signatory. On the review/approval steps a
+  **Use saved signature** button applies it in one click (recorded as "Applied from saved signature").
+  Fingerprint confirmation (WebAuthn / Windows Hello / Android biometrics) is planned with the server backend.
+- Old data (single address text, Transfer, free-text "known since", global HOD/signatory/area) is migrated automatically.
 
 ## Technology choices
 

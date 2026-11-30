@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { DEFAULT_TEMPLATE, emptyApplication, type Application, type Template, type User } from '../types';
+import { emptyApplication, normalizeApplication, normalizeTemplate, type Application, type Template, type User } from '../types';
 import type { ApplicationRepository } from './repository';
 
 interface Setting {
@@ -25,14 +25,15 @@ db.version(2).stores({
 
 const getSetting = async <T>(key: string, fallback: T): Promise<T> => ((await db.settings.get(key))?.value as T) ?? fallback;
 
-const getTemplate = async (): Promise<Template> => ({ ...DEFAULT_TEMPLATE, ...(await getSetting<Partial<Template>>('template', {})) });
+const getTemplate = async (): Promise<Template> => normalizeTemplate(await getSetting<unknown>('template', undefined));
 
 export const indexedDbRepository: ApplicationRepository = {
-  list() {
-    return db.applications.orderBy('formNo').reverse().toArray();
+  async list() {
+    return (await db.applications.orderBy('formNo').reverse().toArray()).map(normalizeApplication);
   },
-  get(id) {
-    return db.applications.get(id);
+  async get(id) {
+    const app = await db.applications.get(id);
+    return app && normalizeApplication(app);
   },
   async create(createdBy) {
     return db.transaction('rw', db.applications, db.settings, async () => {
@@ -95,7 +96,7 @@ export const indexedDbRepository: ApplicationRepository = {
     await db.transaction('rw', db.applications, db.settings, db.users, async () => {
       await db.applications.clear();
       await db.settings.clear();
-      await db.applications.bulkAdd(data.applications);
+      await db.applications.bulkAdd(data.applications.map(normalizeApplication));
       await db.settings.bulkAdd(data.settings);
       // Keep current logins if the backup has none, so nobody gets locked out.
       if (data.users?.length) {

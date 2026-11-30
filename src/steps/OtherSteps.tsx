@@ -3,12 +3,12 @@ import { ApplicationSummary } from '../components/ApplicationSummary';
 import { AttachmentField, AttachmentListField } from '../components/AttachmentField';
 import { RadioGroup, Section, SelectField, TextArea, TextField } from '../components/Fields';
 import { SignatureField } from '../components/SignatureField';
-import { findCentre, type Approval, type Attachment, type Badge, type DocKey, type Review, type Sponsor } from '../types';
+import { findCentre, MIN_KNOWN_MONTHS, type Approval, type Attachment, type Badge, type DocKey, type Review, type Sponsor } from '../types';
 import { DEPARTMENTS, type StepProps } from '../workflow';
 
 export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
   const s = app.sponsor;
-  const req = !s.transfer;
+  const req = !s.relocated;
   const set =
     <K extends keyof Sponsor>(k: K) =>
     (v: Sponsor[K]) =>
@@ -19,9 +19,11 @@ export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
     <Section title="Sponsor details">
       <div className="field wide">
         <label className="radio">
-          <input type="checkbox" checked={!!s.transfer} disabled={ro} onChange={(e) => set('transfer')(e.target.checked)} /> <strong>Transfer</strong> (from another centre)
+          <input type="checkbox" checked={!!s.relocated} disabled={ro} onChange={(e) => set('relocated')(e.target.checked)} /> <strong>Relocated</strong> (sewadar moved from another centre – NOC requested)
         </label>
-        <small className="hint">{s.transfer ? 'Transfer: sponsor details are optional.' : 'Tick for transfers from another centre to make sponsor details optional.'}</small>
+        <small className="hint">
+          {s.relocated ? 'Relocated: sponsor details are optional. Attach the NOC under Additional documents when received.' : 'Tick if the sewadar has moved from another centre/city; sponsor details then become optional.'}
+        </small>
       </div>
       <TextField label="Name of the sponsor" required={req} value={s.name} onChange={set('name')} readOnly={ro} />
       <TextField label="Department" required={req} value={s.department} onChange={set('department')} readOnly={ro} />
@@ -37,7 +39,29 @@ export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
       />
       <TextField label="Relationship with applicant" required={req} value={s.relationship} onChange={set('relationship')} readOnly={ro} />
       <RadioGroup name="sp-init" label="Initiated" required={req} value={s.initiated} options={['Yes', 'No'] as const} onChange={set('initiated')} readOnly={ro} />
-      <TextField label="Known since (months / years)" required={req} placeholder="e.g. 5 years" value={s.knownSince} onChange={set('knownSince')} readOnly={ro} />
+      <div className="field">
+        <span className="field-label">
+          Known since{req && <span className="req">*</span>}
+        </span>
+        <div className="known-since">
+          <input
+            type="number"
+            min={0}
+            inputMode="numeric"
+            placeholder="e.g. 2"
+            aria-label="Known since (number)"
+            value={s.knownSinceValue}
+            disabled={ro}
+            onChange={(e) => set('knownSinceValue')(e.target.value.replace(/\D/g, ''))}
+          />
+          <select aria-label="Known since (months or years)" value={s.knownSinceUnit} disabled={ro} onChange={(e) => set('knownSinceUnit')(e.target.value as Sponsor['knownSinceUnit'])}>
+            <option value="">-- Select --</option>
+            <option value="Months">Months</option>
+            <option value="Years">Years</option>
+          </select>
+        </div>
+        <small className="hint">Minimum {MIN_KNOWN_MONTHS} months</small>
+      </div>
       <SignatureField label="Signature of sponsor" required={req} value={s.signature} onChange={set('signature')} readOnly={ro} />
     </Section>
   );
@@ -67,14 +91,14 @@ export function DocumentsStep({ app, update, readOnly: ro }: StepProps) {
         value={d.additional}
         onChange={(v) => update((x) => { x.documents.additional = v; })}
         readOnly={ro}
-        hint="e.g. transfer letter, previous badge, other certificates. Images or PDF, multiple allowed."
+        hint="e.g. NOC (for relocated sewadars), previous badge, other certificates. Images or PDF, multiple allowed."
         {...comment('additional')}
       />
     </Section>
   );
 }
 
-export function ReviewStep({ app, update, readOnly: ro }: StepProps) {
+export function ReviewStep({ app, update, readOnly: ro, template }: StepProps) {
   const r = app.review;
   const set =
     <K extends keyof Review>(k: K) =>
@@ -82,6 +106,16 @@ export function ReviewStep({ app, update, readOnly: ro }: StepProps) {
       update((d) => {
         d.review[k] = v;
       });
+  const centre = findCentre(template, app.badge.centre);
+  const hodNames = centre.hods.map((h) => h.name).filter(Boolean);
+  if (r.hodName && !hodNames.includes(r.hodName)) hodNames.push(r.hodName);
+  const savedSig = centre.hods.find((h) => h.name === r.hodName)?.signature;
+  const setHod = (name: string) =>
+    update((d) => {
+      d.review.hodName = name;
+      // A saved signature belongs to the previous HOD.
+      if (d.review.signature?.saved) d.review.signature = undefined;
+    });
   return (
     <>
       <details className="summary-details" open={!ro}>
@@ -89,11 +123,24 @@ export function ReviewStep({ app, update, readOnly: ro }: StepProps) {
         <ApplicationSummary app={app} upTo="Review" />
       </details>
       <Section title="For office use only - Sewa Samiti review">
+        <TextField
+          label="Form No."
+          required
+          inputMode="numeric"
+          value={app.formNo ? String(app.formNo) : ''}
+          onChange={(v) => update((d) => void (d.formNo = Number(v.replace(/\D/g, ''))))}
+          readOnly={ro}
+          hint="Change only if it must match a different paper form number. Must be unique."
+        />
         <TextArea label="Documents received" wide value={r.documentsReceived} onChange={set('documentsReceived')} readOnly={ro} rows={2} />
         <TextArea label="Remarks (if any)" wide value={r.remarks} onChange={set('remarks')} readOnly={ro} rows={2} />
         <TextField label="Department allotted" required value={r.departmentAllotted} onChange={set('departmentAllotted')} readOnly={ro} suggestions={DEPARTMENTS} hint="Pick from the list or type a department" />
-        <TextField label="HOD Sewa Samiti" required value={r.hodName} onChange={set('hodName')} readOnly={ro} />
-        <SignatureField label="Signature of HOD Sewa Samiti" value={r.signature} onChange={set('signature')} readOnly={ro} />
+        {centre.hods.length ? (
+          <SelectField label="HOD Sewa Samiti" required value={r.hodName} options={hodNames} onChange={setHod} readOnly={ro} hint="List managed in Settings → Template" />
+        ) : (
+          <TextField label="HOD Sewa Samiti" required value={r.hodName} onChange={setHod} readOnly={ro} hint="Add HODs in Settings → Template to pick from a list" />
+        )}
+        <SignatureField label="Signature of HOD Sewa Samiti" value={r.signature} onChange={set('signature')} readOnly={ro} saved={savedSig} />
       </Section>
     </>
   );
@@ -123,7 +170,22 @@ export function BadgeStep({ app, update, readOnly: ro, template }: StepProps) {
         hint="M (male) or F (female) followed by 4 digits"
       />
       <TextField label="Area" required value={b.area} onChange={set('area')} readOnly={ro} />
-      <SelectField label="Centre" required value={b.centre} options={centres} onChange={set('centre')} readOnly={ro} hint="Centres are managed in Settings → Template" />
+      <SelectField
+        label="Centre"
+        required
+        value={b.centre}
+        options={centres}
+        onChange={(name) =>
+          update((d) => {
+            // Follow the new centre's default area unless it was changed by hand.
+            if (!d.badge.area || d.badge.area === findCentre(template, d.badge.centre).area) d.badge.area = findCentre(template, name).area;
+            d.badge.centre = name;
+            d.badge.enteredAt = new Date().toISOString();
+          })
+        }
+        readOnly={ro}
+        hint="Centres are managed in Settings → Template"
+      />
       <TextField label="Entered by" required value={b.enteredBy} onChange={set('enteredBy')} readOnly={ro} />
     </Section>
   );
@@ -139,6 +201,12 @@ export function ApprovalStep({ app, update, readOnly: ro, template }: StepProps)
         d.approval[k] = v;
       });
   const centre = findCentre(template, app.badge.centre);
+  const savedSig = centre.signatory.name && centre.signatory.name === a.signatoryName ? centre.signatory.signature : undefined;
+  const setSignatory = (name: string) =>
+    update((d) => {
+      d.approval.signatoryName = name;
+      if (d.approval.signature?.saved) d.approval.signature = undefined;
+    });
   return (
     <>
       <div className={`banner ${a.reviewed ? 'ok' : 'warn'} row spread`}>
@@ -176,9 +244,9 @@ export function ApprovalStep({ app, update, readOnly: ro, template }: StepProps)
         </div>
       )}
       <Section title={`Authorized Signatory, ${centre.name}`}>
-        <TextField label="Authorized Signatory" required value={a.signatoryName} onChange={set('signatoryName')} readOnly={ro} />
+        <TextField label="Authorized Signatory" required value={a.signatoryName} onChange={setSignatory} readOnly={ro} suggestions={centre.signatory.name ? [centre.signatory.name] : undefined} />
         <TextArea label="Remarks" wide value={a.remarks} onChange={set('remarks')} readOnly={ro} rows={2} />
-        <SignatureField label="Signature of Authorized Signatory" value={a.signature} onChange={set('signature')} readOnly={ro} />
+        <SignatureField label="Signature of Authorized Signatory" value={a.signature} onChange={set('signature')} readOnly={ro} saved={savedSig} />
       </Section>
     </>
   );

@@ -9,16 +9,20 @@ interface Props {
   onChange: (s: Signature | undefined) => void;
   readOnly?: boolean;
   required?: boolean;
+  /** Start with "Sign" / "Upload" buttons instead of an open drawing pad. */
+  collapsed?: boolean;
+  /** Saved signature from Settings → Template that can be applied with one click. */
+  saved?: Signature;
 }
 
-export function SignatureField({ label, value, onChange, readOnly, required = true }: Props) {
+export function SignatureField({ label, value, onChange, readOnly, required = true, saved, collapsed }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const padRef = useRef<SignaturePad | null>(null);
   const onChangeRef = useRef(onChange);
   useEffect(() => {
     onChangeRef.current = onChange;
   });
-  const [editing, setEditing] = useState(!value && !readOnly);
+  const [editing, setEditing] = useState(!value && !readOnly && !collapsed);
 
   useEffect(() => {
     if (!editing || readOnly || !canvasRef.current) return;
@@ -66,6 +70,18 @@ export function SignatureField({ label, value, onChange, readOnly, required = tr
         Upload image
       </button>
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
+      {saved && (
+        <button
+          type="button"
+          className="btn small primary"
+          onClick={() => {
+            onChange({ dataUrl: saved.dataUrl, signedAt: new Date().toISOString(), saved: true });
+            setEditing(false);
+          }}
+        >
+          ✍ Use saved signature
+        </button>
+      )}
     </>
   );
 
@@ -95,7 +111,7 @@ export function SignatureField({ label, value, onChange, readOnly, required = tr
         <div className="sig-preview">
           <img src={value.dataUrl} alt="signature" />
           <small className="hint">
-            {value.uploaded ? 'Uploaded' : 'Signed'} {new Date(value.signedAt).toLocaleString()}
+            {value.saved ? 'Applied from saved signature' : value.uploaded ? 'Uploaded' : 'Signed'} {new Date(value.signedAt).toLocaleString()}
           </small>
           {!readOnly && (
             <div className="row">
@@ -107,7 +123,17 @@ export function SignatureField({ label, value, onChange, readOnly, required = tr
           )}
         </div>
       ) : (
-        <div className="sig-preview empty">Not signed</div>
+        <div className="sig-preview empty">
+          Not signed
+          {!readOnly && (
+            <div className="row">
+              <button type="button" className="btn small" onClick={() => setEditing(true)}>
+                Sign
+              </button>
+              {uploadButton}
+            </div>
+          )}
+        </div>
       )}
       {error && <small className="error">{error}</small>}
     </div>

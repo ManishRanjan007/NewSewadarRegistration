@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { INDIAN_STATES, type Address } from '../types';
 
 interface BaseProps {
   label: string;
@@ -109,5 +110,30 @@ export function Section({ title, children }: { title: string; children: ReactNod
       <legend>{title}</legend>
       <div className="grid">{children}</div>
     </fieldset>
+  );
+}
+
+/** Address line 1/2, city, state/UT dropdown and pincode. */
+export function AddressFields({ title, value, onChange, required, readOnly, hint }: {
+  title: string;
+  value: Address;
+  onChange: (a: Address) => void;
+  required?: boolean;
+  readOnly?: boolean;
+  hint?: string;
+}) {
+  const set = (k: keyof Address) => (v: string) => onChange({ ...value, [k]: v });
+  return (
+    <>
+      <div className="wide subhead">
+        {title}
+        {hint && <small className="hint"> — {hint}</small>}
+      </div>
+      <TextField label="Address line 1 (flat no., building)" wide required={required} value={value.line1} onChange={set('line1')} readOnly={readOnly} />
+      <TextField label="Address line 2 (street)" wide value={value.line2} onChange={set('line2')} readOnly={readOnly} />
+      <TextField label="City" required={required} value={value.city} onChange={set('city')} readOnly={readOnly} />
+      <SelectField label="State / UT" required={required} value={value.state} options={INDIAN_STATES as readonly string[]} onChange={set('state')} readOnly={readOnly} />
+      <TextField label="Pincode" required={required} inputMode="numeric" maxLength={6} value={value.pincode} onChange={(v) => set('pincode')(v.replace(/\D/g, ''))} readOnly={readOnly} />
+    </>
   );
 }

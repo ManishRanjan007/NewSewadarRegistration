@@ -1,5 +1,9 @@
 const MAX_DIMENSION = 1400;
-const MAX_PDF_BYTES = 4 * 1024 * 1024;
+export const MAX_DOC_BYTES = 2 * 1024 * 1024;
+const MAX_MB = MAX_DOC_BYTES / 1024 / 1024;
+
+/** Approximate decoded size of a base64 data URL. */
+export const dataUrlBytes = (dataUrl: string) => Math.floor(((dataUrl.length - dataUrl.indexOf(',') - 1) * 3) / 4);
 
 export function readAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -30,10 +34,19 @@ export async function compressImage(source: Blob | string, maxDim = MAX_DIMENSIO
   return canvas.toDataURL('image/jpeg', 0.85);
 }
 
+/** Compresses an image so the stored copy is at most 2 MB; throws if that is not possible. */
+export async function compressToLimit(source: Blob | string, maxDim = MAX_DIMENSION): Promise<string> {
+  for (const dim of [maxDim, 1000, 700]) {
+    const dataUrl = await compressImage(source, dim);
+    if (dataUrlBytes(dataUrl) <= MAX_DOC_BYTES) return dataUrl;
+  }
+  throw new Error(`Image is larger than ${MAX_MB} MB even after compression. Please use a smaller image.`);
+}
+
 export async function fileToStoredDataUrl(file: File): Promise<{ dataUrl: string; type: string }> {
-  if (file.type.startsWith('image/')) return { dataUrl: await compressImage(file), type: 'image/jpeg' };
+  if (file.type.startsWith('image/')) return { dataUrl: await compressToLimit(file), type: 'image/jpeg' };
   if (file.type === 'application/pdf') {
-    if (file.size > MAX_PDF_BYTES) throw new Error('PDF is larger than 4 MB. Please upload a smaller file or a photo.');
+    if (file.size > MAX_DOC_BYTES) throw new Error(`PDF is larger than ${MAX_MB} MB (${(file.size / 1024 / 1024).toFixed(1)} MB). Please upload a smaller file or a photo.`);
     return { dataUrl: await readAsDataUrl(file), type: file.type };
   }
   throw new Error('Only images or PDF files are allowed.');
