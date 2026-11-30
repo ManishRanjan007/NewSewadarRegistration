@@ -137,13 +137,23 @@ export function ApplicationPage() {
     if (nextStep) setActive(nextStep.key);
   };
 
+  const rejectionNote = (reason: string) => `Rejected: ${reason}`;
+  const withNote = (remarks: string, note: string) => (remarks.trim() ? `${remarks.trimEnd()}\n${note}` : note);
+  const withoutNote = (remarks: string, note: string) =>
+    remarks
+      .split('\n')
+      .filter((l) => l !== note)
+      .join('\n');
+
   const reject = async () => {
-    const reason = prompt('Reason for rejection:');
+    const reason = prompt('Reason for rejection (added to Remarks):')?.trim();
     if (!reason) return;
     const next = cloneApp(app);
     next.rejectedAtStep = active;
     next.rejectionReason = reason;
     next.status = 'Rejected';
+    if (active === 'Review') next.review.remarks = withNote(next.review.remarks, rejectionNote(reason));
+    if (active === 'Approval') next.approval.remarks = withNote(next.approval.remarks, rejectionNote(reason));
     addHistory(next, `Rejected at: ${STEPS[activeIdx].label}`, reason);
     await persist(next, 'Application rejected');
   };
@@ -152,6 +162,12 @@ export function ApplicationPage() {
     if (!confirm('Reopen this application for changes?')) return;
     const next = cloneApp(app);
     const back: StepKey = app.status === 'Rejected' ? app.rejectedAtStep ?? 'Applicant' : 'Approval';
+    if (app.status === 'Rejected' && app.rejectionReason) {
+      // The rejection stays in History; drop it from Remarks so it is not printed on an approved form.
+      const note = rejectionNote(app.rejectionReason);
+      if (back === 'Review') next.review.remarks = withoutNote(next.review.remarks, note);
+      if (back === 'Approval') next.approval.remarks = withoutNote(next.approval.remarks, note);
+    }
     next.status = back;
     next.rejectedAtStep = undefined;
     next.rejectionReason = undefined;
