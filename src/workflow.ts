@@ -1,4 +1,4 @@
-import { knownSinceMonths, MIN_KNOWN_MONTHS, isAddressEmpty, type Address, type Application, type StepKey, type Template } from './types';
+import { hasSponsorDetails, knownSinceMonths, MIN_KNOWN_MONTHS, isAddressEmpty, type Address, type Application, type StepKey, type Template } from './types';
 
 export type Updater = (mutate: (draft: Application) => void) => void;
 
@@ -82,6 +82,17 @@ export function validateStep(step: StepKey, app: Application, all: Application[]
       }
       if (s.relocated) {
         need(s.relocatedDetails, 'Relocation details');
+        // Relocated: sponsor details are all-or-nothing.
+        if (!hasSponsorDetails(s)) break;
+        const before = e.length;
+        need(s.name, 'Sponsor name');
+        need(s.department, 'Sponsor department');
+        need(s.badgeNo, 'Sponsor badge no.');
+        need(s.relationship, 'Relationship');
+        need(s.initiated, 'Sponsor initiated');
+        if (!s.knownSinceValue && !s.knownSinceUnit) e.push('Known since is required');
+        need(s.signature, 'Sponsor signature');
+        if (e.length > before) e.push('Relocated: either fill in all sponsor details or leave them all empty (clear the signature too)');
         break;
       }
       need(s.name, 'Sponsor name');

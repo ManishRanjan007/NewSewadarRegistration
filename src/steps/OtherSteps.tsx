@@ -3,12 +3,13 @@ import { PrintForm } from '../components/PrintForm';
 import { AttachmentField, AttachmentListField } from '../components/AttachmentField';
 import { RadioGroup, Section, SelectField, TextArea, TextField } from '../components/Fields';
 import { SignatureField } from '../components/SignatureField';
-import { findCentre, MIN_KNOWN_MONTHS, type Approval, type Attachment, type Badge, type DocKey, type Review, type Sponsor } from '../types';
+import { findCentre, hasSponsorDetails, MIN_KNOWN_MONTHS, type Approval, type Attachment, type Badge, type DocKey, type Review, type Sponsor } from '../types';
 import { DEPARTMENTS, type StepProps } from '../workflow';
 
 export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
   const s = app.sponsor;
-  const req = !s.relocated;
+  const partial = !!s.relocated && hasSponsorDetails(s);
+  const req = !s.relocated || partial;
   const set =
     <K extends keyof Sponsor>(k: K) =>
     (v: Sponsor[K]) =>
@@ -22,8 +23,27 @@ export function SponsorStep({ app, update, readOnly: ro }: StepProps) {
           <input type="checkbox" checked={!!s.relocated} disabled={ro} onChange={(e) => set('relocated')(e.target.checked)} /> <strong>Relocated</strong> (sewadar moved from another centre – NOC requested)
         </label>
         <small className="hint">
-          {s.relocated ? 'Relocated: sponsor details are optional. Attach the NOC under Additional documents when received.' : 'Tick if the sewadar has moved from another centre/city; sponsor details then become optional.'}
+          {s.relocated
+            ? partial
+              ? 'Relocated: you have started entering sponsor details, so all of them (including the signature) are now required — or clear them all.'
+              : 'Relocated: sponsor details are optional, but if you enter any you must fill all of them. Attach the NOC under Additional documents when received.'
+            : 'Tick if the sewadar has moved from another centre/city; sponsor details then become optional (all or none).'}
         </small>
+        {partial && !ro && (
+          <div>
+            <button
+              type="button"
+              className="btn small"
+              onClick={() =>
+                update((d) => {
+                  Object.assign(d.sponsor, { name: '', department: '', badgeNo: '', relationship: '', initiated: '', knownSinceValue: '', knownSinceUnit: '', signature: undefined });
+                })
+              }
+            >
+              Clear sponsor details
+            </button>
+          </div>
+        )}
       </div>
       {s.relocated && (
         <TextArea

@@ -120,6 +120,10 @@ export const knownSinceMonths = (s: Sponsor) => {
   return s.knownSinceUnit === 'Years' ? n * 12 : n;
 };
 
+/** True when any sponsor detail (other than the relocation fields) has been entered. */
+export const hasSponsorDetails = (s: Sponsor) =>
+  [s.name, s.department, s.badgeNo, s.relationship, s.initiated, s.knownSinceValue, s.knownSinceUnit].some((v) => !!v?.trim()) || !!s.signature;
+
 export const formatKnownSince = (s: Sponsor) => {
   if (!s.knownSinceValue) return '';
   const unit = s.knownSinceUnit || 'Months';
