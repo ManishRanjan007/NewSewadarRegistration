@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ApplicationSummary } from '../components/ApplicationSummary';
+import { PrintForm } from '../components/PrintForm';
 import { AttachmentField, AttachmentListField } from '../components/AttachmentField';
 import { RadioGroup, Section, SelectField, TextArea, TextField } from '../components/Fields';
 import { SignatureField } from '../components/SignatureField';
@@ -234,7 +235,7 @@ export function ApprovalStep({ app, update, readOnly: ro, template }: StepProps)
               <button type="button" className="btn small" onClick={() => setReviewing(false)}>✕ Close</button>
             </div>
             <div className="review-body">
-              <ApplicationSummary app={app} upTo="Approval" />
+              <PrintForm app={app} template={template} />
             </div>
             <div className="row">
               {!ro && (
