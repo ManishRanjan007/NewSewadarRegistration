@@ -36,6 +36,8 @@ Every application gets an auto-incremented **Form No.** (set the starting number
   signatory must click **Mark as reviewed** before approving.
 - Documents open in a built-in viewer (images and PDFs) with *Open in new tab* / *Download*.
 - Completed/rejected applications are read-only until **Reopen**.
+- The **Applications** list has **Pending** (default), **Completed**, **Rejected** and **All** tabs with counts. Inside
+  Pending, chips filter by the current step. The selected tab is remembered for the browser session.
 - **Print / view form** renders the filled form in the original paper layout (RSSB logo under the form number) plus a page with the attached documents and their comments.
   Split addresses are printed on one line as before; the stored data (and backup JSON) keeps the separate fields.
 

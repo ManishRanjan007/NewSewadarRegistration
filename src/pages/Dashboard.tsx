@@ -4,16 +4,37 @@ import { useAuth } from '../auth';
 import { repo } from '../data';
 import { fullName, STEPS, statusLabel, type Application, type Status } from '../types';
 
-const FILTERS: (Status | 'All')[] = ['All', ...STEPS.map((s) => s.key), 'Completed', 'Rejected'];
+type Tab = 'Pending' | 'Completed' | 'Rejected' | 'All';
+type StepFilter = Status | 'AllPending';
+const TABS: { key: Tab; label: string; icon: string }[] = [
+  { key: 'Pending', label: 'Pending', icon: '⏳' },
+  { key: 'Completed', label: 'Completed', icon: '✅' },
+  { key: 'Rejected', label: 'Rejected', icon: '✖' },
+  { key: 'All', label: 'All', icon: '📋' },
+];
+const TAB_KEY = 'ns.dashboard.tab';
+const STEP_KEY = 'ns.dashboard.step';
+const inTab = (a: Application, tab: Tab) =>
+  tab === 'All' || (tab === 'Pending' ? a.status !== 'Completed' && a.status !== 'Rejected' : a.status === tab);
 
 export function Dashboard() {
   const [apps, setApps] = useState<Application[]>();
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Status | 'All'>('All');
+  const [tab, setTabState] = useState<Tab>(() => (sessionStorage.getItem(TAB_KEY) as Tab) || 'Pending');
+  const [step, setStepState] = useState<StepFilter>(() => (sessionStorage.getItem(STEP_KEY) as StepFilter) || 'AllPending');
   const [configured, setConfigured] = useState(true);
   const [nextNo, setNextNo] = useState<number>();
   const navigate = useNavigate();
   const { isAdmin, user } = useAuth();
+
+  const setTab = (t: Tab) => {
+    sessionStorage.setItem(TAB_KEY, t);
+    setTabState(t);
+  };
+  const setStep = (s: StepFilter) => {
+    sessionStorage.setItem(STEP_KEY, s);
+    setStepState(s);
+  };
 
   useEffect(() => {
     repo.list().then(setApps);
@@ -22,8 +43,9 @@ export function Dashboard() {
   }, []);
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { All: apps?.length ?? 0 };
+    const c: Record<string, number> = {};
     apps?.forEach((a) => (c[a.status] = (c[a.status] ?? 0) + 1));
+    for (const t of TABS) c[t.key] = apps?.filter((a) => inTab(a, t.key)).length ?? 0;
     return c;
   }, [apps]);
 
@@ -31,14 +53,15 @@ export function Dashboard() {
     const q = query.trim().toLowerCase();
     return (apps ?? []).filter(
       (a) =>
-        (filter === 'All' || a.status === filter) &&
+        inTab(a, tab) &&
+        (tab !== 'Pending' || step === 'AllPending' || a.status === step) &&
         (!q ||
           [String(a.formNo), fullName(a.applicant), a.applicant.mobile, a.applicant.aadhaarNo, a.badge.badgeNo]
             .join(' ')
             .toLowerCase()
             .includes(q)),
     );
-  }, [apps, query, filter]);
+  }, [apps, query, tab, step]);
 
   const createNew = async () => {
     const app = await repo.create(user?.displayName);
@@ -61,19 +84,32 @@ export function Dashboard() {
         </div>
       )}
 
-      <div className="filters">
-        {FILTERS.map((f) => (
-          <button key={f} className={`chip${filter === f ? ' active' : ''} st-${f}`} onClick={() => setFilter(f)}>
-            {f === 'All' || f === 'Completed' || f === 'Rejected' ? f : STEPS.find((s) => s.key === f)!.label} ({counts[f] ?? 0})
+      <div className="tabs" role="tablist">
+        {TABS.map((t) => (
+          <button key={t.key} role="tab" aria-selected={tab === t.key} className={`tab tab-${t.key}${tab === t.key ? ' active' : ''}`} onClick={() => setTab(t.key)}>
+            <span>{t.icon} {t.label}</span>
+            <span className="tab-count">{counts[t.key] ?? 0}</span>
           </button>
         ))}
       </div>
+      {tab === 'Pending' && (
+        <div className="filters">
+          <button className={`chip${step === 'AllPending' ? ' active' : ''}`} onClick={() => setStep('AllPending')}>
+            All pending ({counts.Pending ?? 0})
+          </button>
+          {STEPS.map((s) => (
+            <button key={s.key} className={`chip${step === s.key ? ' active' : ''}`} onClick={() => setStep(s.key)}>
+              {s.label} ({counts[s.key] ?? 0})
+            </button>
+          ))}
+        </div>
+      )}
       <input className="search" placeholder="Search by form no., name, mobile, Aadhaar or badge no." value={query} onChange={(e) => setQuery(e.target.value)} />
 
       {!apps ? (
         <p>Loading...</p>
       ) : visible.length === 0 ? (
-        <p className="muted">No applications found.</p>
+        <p className="muted">{tab === 'Pending' && !query ? 'No pending applications. 🎉' : 'No applications found.'}</p>
       ) : (
         <div className="cards">
           {visible.map((a) => {

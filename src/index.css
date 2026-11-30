@@ -59,6 +59,22 @@ a { color: var(--navy-2); }
 
 /* Dashboard */
 .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 6px; }
+.tab {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--border); background: #fff; color: var(--text); font: inherit; font-weight: 600; font-size: 0.9rem;
+}
+.tab-count { font-size: 1.4rem; font-weight: 700; line-height: 1.1; }
+.tab-Pending { border-color: #fcd34d; }
+.tab-Pending .tab-count { color: var(--amber); }
+.tab-Completed .tab-count { color: var(--green); }
+.tab-Rejected .tab-count { color: var(--red); }
+.tab.active { color: #fff; }
+.tab.active .tab-count { color: #fff; }
+.tab-Pending.active { background: var(--amber); border-color: var(--amber); }
+.tab-Completed.active { background: var(--green); border-color: var(--green); }
+.tab-Rejected.active { background: var(--red); border-color: var(--red); }
+.tab-All.active { background: var(--navy); border-color: var(--navy); }
 .chip { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 0.85rem; }
 .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 .search { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font: inherit; margin-bottom: 12px; }
